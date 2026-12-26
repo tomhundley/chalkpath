@@ -16,7 +16,7 @@ for name in sorted(want)+['src/Info.plist']:
 print(f'PASS {count} files match {commit}')
 assert plistlib.loads((app/'Contents/Info.plist').read_bytes())['CFBundleIdentifier']=='io.github.tomhundley.chalkpath'
 raw=(app/'Contents/MacOS/Chalkpath').read_bytes()
-for text in (b'Unknown test action',b'Chalkpath QA',b'tomhundley.chalkpath.qa',b'performKeyEquivalent'):assert text not in raw,text
+for text in (b'Unknown test action',b'Chalkpath QA',b'tomhundley.chalkpath.qa',b'performKeyEquivalent',b'--where'):assert text not in raw,text
 print('PASS product identifier, no test hook in the binary')
 subprocess.run(['codesign','--verify','--strict','--deep',str(app)],check=True)
 print('PASS signature (local, ad hoc)')

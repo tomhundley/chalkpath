@@ -17,8 +17,9 @@ Documentation fixes and small bug fixes can come straight as a pull request.
 ## Build and test
 
 ```sh
-CHALKPATH_APP="$PWD/qa/Chalkpath.app" ./build.sh   # a copy to test, apart from the one you use
+python3 -m venv .venv && source .venv/bin/activate
 python3 -m pip install -r qa/requirements.txt      # Playwright and Pillow
+CHALKPATH_APP="$PWD/qa/Chalkpath.app" ./build.sh   # a copy to test, apart from the one you use
 qa/all.sh                                          # every page check, one at a time
 qa/all.sh library sidebar                          # only the ones you name
 ```

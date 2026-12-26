@@ -76,10 +76,10 @@ A code reference is what the chat told you. Chalkpath checks that it looks like 
 ## Exports
 
 - **Picture.** ⇧⌘E saves a PNG on a white background.
-- **Engineering handoff,** in the document reader. One HTML file with the numbered drawing, the state of each mark, its passages, your verdicts, and what is still unlinked.
+- **Engineering handoff,** in the document reader. One HTML file with the numbered drawing, the state of each mark, its passages, your verdicts, and the text of every passage that is still unlinked. That is nearly the whole document.
 - **Export with notes,** in Follow. One HTML file with every diagram of the walkthrough, the decision log, your notes and the cited passages.
 
-The HTML files work offline and need nothing else. Read them before you send them, because they include your notes.
+The HTML files work offline and need nothing else. Read them before you send them, because they include your notes and parts of the document.
 
 ## Settings
 

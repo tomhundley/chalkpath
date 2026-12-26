@@ -13,6 +13,7 @@ root=Path(__file__).resolve().parent.parent
 EXAMPLE=root/'examples/library-holds.md'
 
 def plain(text):
+ text=re.sub(r'(?<![\w*])\*(?=[^\s*])([^*]*[^\s*])\*(?![\w*])',r'\1',text)
  text=re.sub(r'!?\[([^\]]*)\]\([^)]*\)',r'\1',text)
  return re.sub(r'(\*\*|__|`)','',text).strip()
 
@@ -47,7 +48,9 @@ def render(source):
  passages=parse(text)
  if not passages:raise SystemExit('No text found in '+str(source))
  title=next((p['parts'][0] for p in passages if p['kind']=='Title'),source.stem)
- version=re.search(r'\bversion\s+(\d[\w.]*\w|\d)',text,re.I)
+ # Only the introduction can name the version, so “TLS version 1.3” further down is left alone.
+ intro=' '.join(x for p in passages[:next((i for i,p in enumerate(passages) if p['kind'].startswith('Heading')),len(passages))] for x in p['parts'])
+ version=re.search(r'\bversion\s+(\d[\w.]*\w|\d)',intro,re.I)
  example=source.resolve()==EXAMPLE
  about=dict(title=title,label='Example document' if example else source.name,version=version[1] if version else '',example=example)
  js='// Made by tools/book.py. Edit the document, not this file.\n'

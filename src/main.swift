@@ -15,6 +15,10 @@ let appTitle = "Chalkpath"
 let folder = bundleID == "io.github.tomhundley.chalkpath" ? "Chalkpath" : "io.github.tomhundley.chalkpath.other"
 #endif
 let home = files.urls(for:.applicationSupportDirectory, in:.userDomainMask)[0].appendingPathComponent(folder,isDirectory:true)
+#if CHALKPATH_TEST
+// The native check asks where this build keeps its files before it opens the app or touches a file.
+if CommandLine.arguments.contains("--where") {print(home.path);exit(0)}
+#endif
 let inbox = home.appendingPathComponent("requests")
 let outbox = home.appendingPathComponent("replies")
 let document = home.appendingPathComponent("drawings.json")

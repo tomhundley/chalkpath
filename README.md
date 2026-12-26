@@ -30,6 +30,7 @@ open ~/Applications/Chalkpath.app
 downloadable app yet, because that needs a paid Apple signing certificate. Building it yourself avoids the security warning.
 
 **To update:** quit Chalkpath, then run `git pull && ./build.sh`.
+If you loaded your own document, run `python3 tools/book.py` before you pull, and load yours again after.
 **To remove:** delete `~/Applications/Chalkpath.app`. Your drawings stay in `~/Library/Application Support/Chalkpath` until you delete that folder too.
 
 ## Your first board in two minutes

@@ -41,7 +41,7 @@ This is for you and your own scripts. It ignores the sharing switch and can see 
 | `tidy` | `all` | Tidies one sketch, or all of them |
 | `read` | `passage`, `show`, `play` | Opens the reader. `passage` is a number, or a section such as `"4.2"` |
 | `link` | `id` | Links a mark to the open passage |
-| `review` | `passage`, `flag`, `note` | Records `unmet`, `partial`, `wrong` or `met` on the passage that is showing |
+| `review` | `passage`, `flag`, `note` | Records `unmet`, `partial`, `wrong` or `met`. The note is required, and `passage` must be the number that is showing |
 | `guide` | `kind` | Opens the shape guide |
 | `follow`, `choose` | | Opens the Follow window or the drawing type window |
 | `window` | | Where the window is, and whether the last save worked |
@@ -50,5 +50,5 @@ Add `"drawingId"` to an edit, with the id from `status`, and the command is refu
 
 ## Exit
 
-Replies are JSON on standard output. An error is printed as plain text and the exit code is 1. After **No acknowledgement**, look at the board before you
+Replies are JSON on standard output. An error is printed as plain text and the exit code is 1. After **No acknowledgement**, which can take a minute, check that the app is open and look at the board before you
 repeat a command, because it may have worked.

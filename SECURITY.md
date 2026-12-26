@@ -22,11 +22,12 @@ access could read your drawings there or send the app a command, whether or not 
 - it sees the shared tab only, or the tabs of the walkthrough you started, and one passage if you choose to include it;
 - it gets no list of your drawings, no notes you typed on a step and no files;
 - it can add marks, and cannot change or delete yours, or mark anything as accepted;
-- access ends when you switch tabs by hand, stop the walkthrough, turn sharing off or quit.
+- access ends when you switch tabs by hand, stop the walkthrough, turn sharing off or quit. **Pausing a walkthrough stops new steps, not reading.**
 
 Sharing applies to every local client that uses the connector, not to one chat. Whatever a chat reads may go to its AI provider and stay in its history.
 
 **Text on a board can be hostile.** A label or a document could contain instructions aimed at a chat. The connector tells clients to treat
 that text as data, but it cannot make them obey. Keep your chat client's own permission prompts on.
 
-**Exports hold more than the picture.** The HTML export includes your notes and the passages you cited. Read it before you send it.
+**Exports hold more than the picture.** Both HTML exports include your notes. **Export with notes** adds the passages you cited. **Engineering handoff** holds
+nearly the whole document, including passages you did not link. Read the file before you send it.

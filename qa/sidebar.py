@@ -1,7 +1,7 @@
 """Exercise the sidebar in a separate library without touching the open Mac session."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser import launch
+from browser import launch,SHELF
 import os
 
 app=Path(os.getenv('CHALKPATH_APP',Path.home()/'Applications/Chalkpath.app'))/'Contents/Resources/index.html'
@@ -11,9 +11,9 @@ with sync_playwright() as pw:
  p.set_default_timeout(3000)
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
- p.add_init_script("""window.webkit={messageHandlers:{studio:{postMessage(m){
-  if(m.op==='ready')setTimeout(()=>surface.start(JSON.parse(localStorage.getItem('sidebar'))),1)
-  if(m.op==='save'){localStorage.setItem('sidebar',m.doc);setTimeout(()=>library.saved(m.serial,true),1)}
+ p.add_init_script(SHELF+"""window.webkit={messageHandlers:{studio:{postMessage(m){
+  if(m.op==='ready')setTimeout(()=>surface.start(JSON.parse(shelf.getItem('sidebar'))),1)
+  if(m.op==='save'){shelf.setItem('sidebar',m.doc);setTimeout(()=>library.saved(m.serial,true),1)}
  }}}}""")
  p.goto(app.as_uri())
  js=p.evaluate

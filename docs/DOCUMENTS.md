@@ -20,7 +20,8 @@ Quit and reopen Chalkpath, then press **R**. Nothing leaves your Mac.
 | `-`, `*`, `+` or `1.` | One passage for each item |
 | Tables | One passage for each row, with the column names beside the values |
 
-Bold, code marks and link addresses are removed and their words kept. If the text says something like “version 1.2”, that number is shown too. For a Word file,
+Bold, italics, code marks and link addresses are removed and their words kept. If the introduction, before the first section, says something like “version 1.2”, that number is shown too.
+Code blocks are not recognised: every line becomes a passage, and a line that starts with `#` becomes a section. For a Word file,
 [Pandoc](https://pandoc.org) makes Markdown that works well with one line per paragraph:
 
 ```sh
@@ -29,6 +30,6 @@ pandoc -t gfm --wrap=none requirements.docx -o requirements.md
 
 ## Good to know
 
-- **Editing a passage breaks its links on purpose.** A link belongs to the exact words and their position. When either changes, the reader shows **Source changed**, so you know to look again. Adding a passage near the top moves everything after it.
-- **The Example walkthrough disappears** while another document is loaded, because its steps cite the library's rules. `python3 tools/book.py` with no file brings it back.
+- **Editing a passage breaks its links on purpose.** A link belongs to the exact words and their position. When either changes, the reader shows **Source changed**, so you know to look again. Your verdict and note on it stop showing too. They stay in `drawings.json`. Adding a passage near the top moves everything after it.
+- **The Example walkthrough disappears** while another document is loaded, because its steps cite the library's rules. Run `python3 tools/book.py` with no file, then `./build.sh`, to bring it back.
 - **Do not publish a private document.** This writes your text into `src/book.js`. Run `python3 tools/book.py` before you commit, or do not share that copy. The built app holds the text too.

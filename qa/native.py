@@ -8,10 +8,11 @@ folder=Path.home()/'Library/Application Support'/ID
 def out(*a):return subprocess.run(a,capture_output=True,text=True).stdout.strip()
 def prove():
  assert plistlib.loads((app/'Contents/Info.plist').read_bytes())['CFBundleIdentifier']==ID
- raw=binary.read_bytes()
- assert ID.encode() in raw and b'Chalkpath' not in raw,'the test binary must not name the real drawing folder'
  assert not (app/'Contents/MacOS/chalkpath-mcp').exists()
- print('PASS test binary has its own identifier and never names the real drawing folder')
+ # Answers before AppKit starts and before any file is read or made.
+ r=subprocess.run([str(binary),'--where'],capture_output=True,text=True,timeout=10)
+ assert r.returncode==0 and Path(r.stdout.strip())==folder,('the test app must use its own folder',r)
+ print('PASS test app has its own identifier and folder, and no connector')
 def pids():
  rows=[l.strip().split(None,1) for l in out('ps','-axo','pid=,command=').split('\n') if l.strip()]
  return [int(r[0]) for r in rows if len(r)==2 and r[1]==str(binary)]

@@ -2,16 +2,16 @@
 Usage: python3 qa/themes.py [logic|light|dark|white|sizes]... [screens]   No part named runs them all."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from browser import launch
+from browser import launch,SHELF
 import re,sys
 app=Path(__file__).resolve().parent/'Chalkpath.app/Contents/Resources/index.html'
 screens='screens' in sys.argv
 parts=[a for a in sys.argv[1:] if a!='screens'] or ['logic','light','dark','white','sizes']
-MOCK="""window.savedSettings=JSON.parse(localStorage.getItem('prefs')||'null')||undefined
+MOCK="""window.savedSettings=JSON.parse(shelf.getItem('prefs')||'null')||undefined
 window.webkit={messageHandlers:{studio:{postMessage(m){
- if(m.op==='ready')setTimeout(()=>surface.start(JSON.parse(localStorage.getItem('doc'))),1)
- if(m.op==='save'){localStorage.setItem('doc',m.doc);setTimeout(()=>library.saved(m.serial,true),1)}
- if(m.op==='settings'){const {op,...rest}=m;localStorage.setItem('prefs',JSON.stringify(rest))}
+ if(m.op==='ready')setTimeout(()=>surface.start(JSON.parse(shelf.getItem('doc'))),1)
+ if(m.op==='save'){shelf.setItem('doc',m.doc);setTimeout(()=>library.saved(m.serial,true),1)}
+ if(m.op==='settings'){const {op,...rest}=m;shelf.setItem('prefs',JSON.stringify(rest))}
 }}}}"""
 ITEMS=[dict(type='box',x=90,y=170,w=230,h=100,text='Start'),dict(type='arrow',x=335,y=220,w=110,h=0,color='#335de4'),
  dict(type='diamond',x=460,y=135,w=230,h=170,text='Ready?',color='#8651c9'),dict(type='arrow',x=705,y=220,w=110,h=0,color='#05835f'),
@@ -43,35 +43,45 @@ with sync_playwright() as pw:
   p=b.new_context(viewport={'width':w,'height':h},color_scheme=scheme,reduced_motion=motion).new_page()
   p.set_default_timeout(4000);p.errors=[]
   p.on('pageerror',lambda e:(p.errors.append(str(e)),print('ERROR',e.stack)))
-  p.add_init_script(MOCK);p.goto(app.as_uri());ready(p)
+  p.add_init_script(SHELF+MOCK);p.goto(app.as_uri());ready(p)
   return p
  def ready(p):p.wait_for_function('()=>window.surface&&loaded')
  theme=lambda p:p.evaluate('[document.documentElement.dataset.theme,document.documentElement.dataset.board]')
+ # Chrome tells the page about a new system theme a moment after the command returns.
+ settle=lambda p,t:p.wait_for_function('t=>document.documentElement.dataset.theme===t',arg=t)
  pixel=lambda p:p.evaluate('()=>{render();return [...ctx.getImageData(paper.width-40,paper.height/2|0,1,1).data].slice(0,3)}')
  focus=lambda p:p.evaluate('document.activeElement.id||document.activeElement.dataset.themeChoice||document.activeElement.value||document.activeElement.textContent')
+
+ # A closing dialog returns focus a moment later, so wait for it. Fails after two seconds.
+ def focused(p,want):
+  for _ in range(100):
+   if focus(p)==want:return True
+   p.wait_for_timeout(20)
+  print('Focus is on',repr(focus(p)[:60]),'and should be on',want)
+  return False
 
  def logic():
   # System follows the emulated scheme while the page is open. Light and Dark ignore it.
   p=page();js=p.evaluate
   p.click('#typeCards [data-kind=flow]')
   assert theme(p)==['light','white'] and pixel(p)==[255,255,255]
-  p.emulate_media(color_scheme='dark');p.wait_for_timeout(80)
+  p.emulate_media(color_scheme='dark');settle(p,'dark')
   assert theme(p)==['dark','dark'] and pixel(p)==[21,26,36],(theme(p),pixel(p))
-  p.emulate_media(color_scheme='light');p.wait_for_timeout(80);assert theme(p)==['light','white']
+  p.emulate_media(color_scheme='light');settle(p,'light');assert theme(p)==['light','white']
 
   # Menu: pointer and keyboard, focus and checked state.
   p.focus('#profile');p.keyboard.press('Enter')
-  assert p.is_visible('#profileMenu') and focus(p)=='system' and p.get_attribute('#profile','aria-expanded')=='true'
-  p.keyboard.press('ArrowDown');assert focus(p)=='light'
+  assert p.is_visible('#profileMenu') and focused(p,'system') and p.get_attribute('#profile','aria-expanded')=='true'
+  p.keyboard.press('ArrowDown');assert focused(p,'light')
   p.keyboard.press('End');assert 'Settings' in focus(p)
-  p.keyboard.press('ArrowDown');assert focus(p)=='system'
-  p.keyboard.press('ArrowUp');p.keyboard.press('Home');assert focus(p)=='system'
-  p.keyboard.press('Escape');assert not p.is_visible('#profileMenu') and focus(p)=='profile'
+  p.keyboard.press('ArrowDown');assert focused(p,'system')
+  p.keyboard.press('ArrowUp');p.keyboard.press('Home');assert focused(p,'system')
+  p.keyboard.press('Escape');assert not p.is_visible('#profileMenu') and focused(p,'profile')
   p.keyboard.press('ArrowDown');p.keyboard.press('ArrowDown');p.keyboard.press('ArrowDown');p.keyboard.press('Enter')
-  assert theme(p)==['dark','dark'] and focus(p)=='profile' and not p.is_visible('#profileMenu')
+  assert theme(p)==['dark','dark'] and focused(p,'profile') and not p.is_visible('#profileMenu')
   p.emulate_media(color_scheme='dark');p.emulate_media(color_scheme='light');p.wait_for_timeout(80);assert theme(p)==['dark','dark']
   p.click('#profile');assert p.get_attribute('[data-theme-choice=dark]','aria-checked')=='true'
-  p.click('[data-theme-choice=light]');assert theme(p)==['light','white'] and focus(p)=='profile'
+  p.click('[data-theme-choice=light]');assert theme(p)==['light','white'] and focused(p,'profile')
   p.click('#profile');p.click('[data-theme-choice=dark]');assert theme(p)==['dark','dark']
   p.click('#profile')
   p.click('#more');assert not p.is_visible('#profileMenu') and p.is_visible('#options')
@@ -79,46 +89,46 @@ with sync_playwright() as pw:
 
   # Settings: shortcut, radio keys, switch, reset, focus return, one dialog at a time.
   p.focus('#paper');p.keyboard.press('Meta+,')
-  assert p.is_visible('#settings') and focus(p)=='dark'
+  assert p.is_visible('#settings') and focused(p,'dark')
   p.keyboard.press('Meta+,');assert p.locator('dialog[open]').count()==1
   p.keyboard.press('ArrowUp');assert theme(p)==['light','white']
   p.keyboard.press('ArrowDown');assert theme(p)==['dark','dark']
-  p.keyboard.press('Tab');assert focus(p)=='whiteBoard'
+  p.keyboard.press('Tab');assert focused(p,'whiteBoard')
   p.keyboard.press('Space');assert theme(p)==['dark','white'] and pixel(p)==[255,255,255]
-  p.keyboard.press('Escape');assert not p.is_visible('#settings') and focus(p)=='paper'
+  p.keyboard.press('Escape');assert not p.is_visible('#settings') and focused(p,'paper')
   p.reload();ready(p)
   assert theme(p)==['dark','white'],'settings survive a reload'
   p.click('#profile');p.click('#profileMenu [role=menuitem]')
   assert p.is_checked('#whiteBoard')
   p.click('#restoreSettings')
-  assert js('prefs.get()')=={'theme':'system','whiteBoard':False} and p.is_disabled('#restoreSettings') and focus(p)=='system'
-  p.click('#closeSettings');p.wait_for_timeout(50);assert focus(p)=='profile',focus(p)
+  assert js('prefs.get()')=={'theme':'system','whiteBoard':False} and p.is_disabled('#restoreSettings') and focused(p,'system')
+  p.click('#closeSettings');p.wait_for_timeout(50);assert focused(p,'profile')
   p.click('#drawingType');p.keyboard.press('Meta+,');assert not p.is_visible('#settings');p.keyboard.press('Escape')
   for bad in ['{"theme":"<b>","whiteBoard":"yes"}','[]','7']:
-   js('v=>localStorage.setItem("prefs",v)',bad);p.reload();ready(p)
+   js('v=>shelf.setItem("prefs",v)',bad);p.reload();ready(p)
    assert theme(p)==['light','white']
   print('PASS live System, fixed Light and Dark, menu, Settings, keyboard, focus, reload, reset, damaged values')
 
   # A label being typed is kept, and focus goes back to the board.
   p.focus('#paper');p.keyboard.press('t');p.keyboard.type('Keep me');p.keyboard.press('Meta+,')
   assert p.is_visible('#settings') and js('scene.items.at(-1).text')=='Keep me'
-  p.keyboard.press('Escape');p.wait_for_timeout(50);assert focus(p)=='paper',focus(p)
+  p.keyboard.press('Escape');p.wait_for_timeout(50);assert focused(p,'paper')
   p.keyboard.press('Meta+z')
   # One menu at a time, and Settings closes both.
   p.click('#more');p.focus('#profile');p.keyboard.press('Enter')
   assert p.is_visible('#profileMenu') and not p.is_visible('#options') and p.get_attribute('#more','aria-expanded')=='false'
   p.keyboard.press('Escape');p.click('#more');p.keyboard.press('Meta+,')
   assert p.is_visible('#settings') and not p.is_visible('#options')
-  p.keyboard.press('Escape');p.wait_for_timeout(50);assert not p.is_visible('#settings') and focus(p)=='more',focus(p)
+  p.keyboard.press('Escape');p.wait_for_timeout(50);assert not p.is_visible('#settings') and focused(p,'more')
   # Pressing the heading keeps the menu usable. Lost focus never lets keys reach the board.
   p.click('#profile');p.click('.menuLabel');p.keyboard.press('End');assert 'Settings' in focus(p),focus(p)
   before=js('JSON.stringify(scene.items)+mode')
   for key in ['b','Delete','Meta+z','ArrowDown']:
    js('document.activeElement.blur()');p.keyboard.press(key);assert p.is_visible('#profileMenu') and js('JSON.stringify(scene.items)+mode')==before,key
-  js('document.activeElement.blur()');p.keyboard.press('Escape');assert not p.is_visible('#profileMenu') and focus(p)=='profile'
+  js('document.activeElement.blur()');p.keyboard.press('Escape');assert not p.is_visible('#profileMenu') and focused(p,'profile')
   # Over the library, focus stays in the library.
   p.click('#browse');js('document.activeElement.blur()');p.keyboard.press('Meta+,');assert p.is_visible('#settings')
-  p.keyboard.press('Escape');p.wait_for_timeout(50);assert focus(p)=='search',focus(p);p.keyboard.press('Escape')
+  p.keyboard.press('Escape');p.wait_for_timeout(50);assert focused(p,'search');p.keyboard.press('Escape')
   # The live region changes only when its words do.
   p.keyboard.press('Meta+,')
   js("()=>{window.said=0;new MutationObserver(m=>window.said+=m.length).observe($('themeHint'),{childList:true,characterData:true,subtree:true})}")
@@ -144,9 +154,9 @@ with sync_playwright() as pw:
   p.wait_for_timeout(250)
   results=[]
   for t,w in [('light',False),('dark',False),('dark',True),('system',False)]:
-   before=js("localStorage.getItem('doc')");scene=js('JSON.stringify(scene)')
+   before=js("shelf.getItem('doc')");scene=js('JSON.stringify(scene)')
    js('a=>prefs.set({theme:a[0],whiteBoard:a[1]})',[t,w]);p.wait_for_timeout(200)
-   assert js("localStorage.getItem('doc')")==before and js('JSON.stringify(scene)')==scene
+   assert js("shelf.getItem('doc')")==before and js('JSON.stringify(scene)')==scene
    thumb=js("()=>{library.command('open');const u=document.querySelector('.thumb canvas').toDataURL();$('shelf').close();return u}")
    results.append((js('png()'),js('png(true)'),re.sub(r'\d{4}-\d\d-\d\dT[\d:.]+Z','',js('reader.handoff()')),thumb,js('JSON.stringify(scene.items)')))
   assert all(r==results[0] for r in results)

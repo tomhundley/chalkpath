@@ -1,5 +1,5 @@
 from playwright.sync_api import sync_playwright
-from browser import launch
+from browser import launch,SHELF
 from pathlib import Path
 import os
 app=Path(os.getenv('CHALKPATH_APP',Path.home()/'Applications/Chalkpath.app'))/'Contents/Resources/index.html'
@@ -9,14 +9,14 @@ with sync_playwright() as pw:
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.set_default_timeout(3500)
- p.add_init_script("""window.webkit={messageHandlers:{studio:{postMessage(m){
+ p.add_init_script(SHELF+"""window.webkit={messageHandlers:{studio:{postMessage(m){
  if(m.op==='ready')setTimeout(()=>{
    const mark={type:'box',color:'#244eca',id:'old',x:310,y:270,w:480,h:142,width:4,text:'Place in line',size:32,links:['P042-'+passages[41].key,'P060-'+passages[59].key],by:'assistant',decision:'inferred'}
    const legacy={version:1,items:[mark],view:{x:0,y:0,z:1},undo:[],redo:[],passage:41}
-   surface.start(JSON.parse(localStorage.getItem('test'))||legacy)
+   surface.start(JSON.parse(shelf.getItem('test'))||legacy)
  },5)
  if(m.op==='save'){
-   if(!window.fail)localStorage.setItem('test',m.doc)
+   if(!window.fail)shelf.setItem('test',m.doc)
    setTimeout(()=>library.saved(m.serial,!window.fail),5)
  }
  if(m.op==='export')window.exported=m.png.length

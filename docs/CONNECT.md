@@ -34,7 +34,7 @@ Clients change their commands from time to time. If one fails, check that client
 
 Setting up a client shares nothing. Each time, open the tab, click **Connect** and choose:
 
-- **View only.** The chat can read the drawing's name, shapes, labels and positions.
+- **View only.** The chat can read the drawing's name, and each mark's shape, label, position, colour, author and decision.
 - **View & draw.** It can also add marks. One ⌘Z takes a whole group away.
 
 Tick the box to include the passage that is open in the reader. Sharing ends when you switch tabs or quit. While it is on, every local client that uses the
@@ -47,9 +47,11 @@ Then ask for something:
 ## Work through a design together
 
 1. Share an empty tab with **View & draw** and ask the chat to look at the relevant code and suggest some diagrams.
+   To work from a document, open the passage in the reader first and tick the box to include it.
 2. Click **Follow**. Its suggestions are listed under **Live agent**. Rename, remove or add some.
-3. Click **Share new tabs & follow**. The chat now adds one step at a time.
+3. To keep sharing the passage, tick **Also share only P…** again. Then click **Share new tabs & follow**. The chat now adds one step at a time.
 4. Pause whenever you like, draw a correction, and add notes. The chat has to read the board again before its next step. It does not see your notes.
+   Press **Resume** when you are ready. Pausing stops new steps, not reading. Press **Stop** to end access.
 
 A prompt that works well:
 
@@ -59,7 +61,7 @@ A prompt that works well:
 
 ## The four tools
 
-Coordinates are board units: x goes right, y goes down. Every call that changes something needs the `revision` from the latest `read_board`. If the board has changed since
+Coordinates are board units: x goes right, y goes down. Every tool except `read_board` needs the `revision` from the latest `read_board`. If the board has changed since
 then, the call is refused and the chat has to read again.
 
 ### `read_board`
@@ -91,7 +93,7 @@ A mark:
 
 ### `suggest_views`
 
-Offers 1 to 10 diagrams for you to choose from. Each has a `kind` (`flow`, `arch`, `sequence`, `security`, `data` or `free`), a `name` and a `why`. It creates nothing. Chalkpath adds a
+Offers 1 to 10 diagrams for you to choose from. Needs **View & draw**, a `revision` and a list of `views`. Use it before a walkthrough starts. Each view has a `kind` (`flow`, `arch`, `sequence`, `security`, `data` or `free`), a `name` and a `why`. It creates nothing. Chalkpath adds a
 security view if none was suggested.
 
 ### `follow_step`
@@ -110,9 +112,10 @@ Adds one step to a walkthrough you started.
 
 | Message | Do this |
 |---|---|
-| Open Chalkpath first. | Start the app |
+| Open Chalkpath first. | Start the app. It has not been opened on this Mac yet |
+| View only | Share again with **View & draw** |
 | Sharing is off… | Share the tab from **Connect**, or start **Live agent** |
 | Drawing changed. Read it again first. | The chat should call `read_board` |
 | The drawing is busy… | Finish the stroke or close the open window |
 | Follow is paused or busy | Press **Resume** |
-| No reply… | Look at the board before trying again. The marks may already be there |
+| No reply… | Check that Chalkpath is open. If it is, look at the board before trying again. The marks may already be there |

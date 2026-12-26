@@ -1,5 +1,5 @@
 from playwright.sync_api import sync_playwright
-from browser import launch
+from browser import launch,SHELF
 from pathlib import Path
 import os
 app=Path(os.getenv('CHALKPATH_APP',Path.home()/'Applications/Chalkpath.app'))/'Contents/Resources/index.html'
@@ -8,7 +8,7 @@ with sync_playwright() as pw:
  page=b.new_page(viewport={'width':1920,'height':2098})
  errors=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
- page.add_init_script("""window.webkit={messageHandlers:{studio:{postMessage(m){if(m.op==='ready')setTimeout(()=>surface.start(JSON.parse(localStorage.getItem("test")||"null")),1); if(m.op==='save')localStorage.setItem("test",m.doc)}}}}""")
+ page.add_init_script(SHELF+"""window.webkit={messageHandlers:{studio:{postMessage(m){if(m.op==='ready')setTimeout(()=>surface.start(JSON.parse(shelf.getItem("test")||"null")),1); if(m.op==='save')shelf.setItem("test",m.doc)}}}}""")
  page.goto(app.as_uri())
  page.wait_for_function('()=>window.surface&&loaded')
  page.click('#typeCards [data-kind=free]')

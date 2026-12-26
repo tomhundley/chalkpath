@@ -10,12 +10,12 @@ with tempfile.TemporaryDirectory() as t:
  t=Path(t)
  convert(root/'examples/library-holds.md',t/'same.js')
  assert (t/'same.js').read_bytes()==(root/'src/book.js').read_bytes(),'src/book.js is out of date. Run python3 tools/book.py'
- (t/'mine.md').write_text('# My <b>rules</b>\n\nSome **bold** words, version 2.1.\n\n## 1. First\n\n1. One\n- Two with [a link](https://example.com)\n\n| A | B |\n|:--|--:|\n| 1 | </script> |\n')
+ (t/'mine.md').write_text('# My <b>rules</b>\n\nSome **bold** and *slanted* words, version 2.1.\n\n## 1. First\n\nTLS version 1.3 or 2 * 3 * 4\n\n1. One\n- Two with [a link](https://example.com)\n\n| A | B |\n|:--|--:|\n| 1 | </script> |\n')
  shutil.copytree(app,t/'app');convert(t/'mine.md',t/'app/book.js')
  with sync_playwright() as pw:
   b=launch(pw);p=b.new_page(viewport={'width':1440,'height':900});errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)));p.goto((t/'app/index.html').as_uri())
-  assert p.evaluate('passages.map(p=>[p.kind,...p.parts])')==[['Title','My <b>rules</b>'],['Paragraph','Some bold words, version 2.1.'],['Heading1','1. First'],
+  assert p.evaluate('passages.map(p=>[p.kind,...p.parts])')==[['Title','My <b>rules</b>'],['Paragraph','Some bold and slanted words, version 2.1.'],['Heading1','1. First'],['Paragraph','TLS version 1.3 or 2 * 3 * 4'],
    ['ListParagraph','One'],['ListParagraph','Two with a link'],['TableHead','A','B'],['TableRow','1','</script>']]
   p.click('#book');assert p.text_content('#bookTitle')=='My <b>rules</b>' and p.text_content('#bookLabel')=='MINE.MD · V2.1'
   assert '<title>Design review · My &lt;b&gt;rules' in p.evaluate('reader.handoff()')
