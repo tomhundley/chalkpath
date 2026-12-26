@@ -98,18 +98,16 @@ const reader=(()=>{
  }
  function toggle(show=!opened){
    if(show)walk.leave()
-   const changed=opened!==show,move=changed?motion.docks():null
+   const changed=opened!==show
    scene.readerOpen=show;opened=show;$('reader').hidden=!show
    document.body.classList.toggle('reading',show);$('book').setAttribute('aria-pressed',show)
    if(show)go(current,false,true);else {stop();save()}
    resize()
-   move?.()
    if(changed&&scene.items.length&&paper.clientWidth>200){
     const v=scene.view,b=groupBounds(),left=b.x*v.z+v.x,right=(b.x+b.w)*v.z+v.x
-    if(show&&(left<36||right>paper.clientWidth-36)){
-      const z=Math.min(v.z,(paper.clientWidth-96)/Math.max(b.w,1),(innerHeight-380)/Math.max(b.h,1))
-      changeView({x:paper.clientWidth/2-(b.x+b.w/2)*z,y:innerHeight/2-(b.y+b.h/2)*z,z:Math.max(z,.1)},300)
-    }
+    const top=b.y*v.z+v.y,bottom=top+b.h*v.z
+    if(show&&(left<36||right>paper.clientWidth-36||top<36||bottom>paper.clientHeight-36))
+      changeView(framed(b,v.z),300)
    }
  }
  function locate(){
@@ -117,8 +115,7 @@ const reader=(()=>{
    const idx=a.findIndex(o=>o.id===selected),o=a[(idx+1)%a.length]
    selected=o.id;setMode('select',true)
    if(innerWidth<766)toggle(false)
-   const b=bounds(o),z=Math.min(scene.view.z,(paper.clientWidth-60)/(b.w||1),(innerHeight-220)/(b.h||1))
-   changeView({x:paper.clientWidth/2-(b.x+b.w/2)*z,y:innerHeight/2-(b.y+b.h/2)*z,z},380)
+   changeView(framed(bounds(o),scene.view.z),380)
  }
  function link(){
    const o=get(selected);if(!o)return

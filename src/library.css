@@ -16,33 +16,37 @@
 /* Open drawings share one scrollable column, separate from the drawing surface. */
 body{--tabWidth:clamp(218px,16vw,278px);--indent:var(--tabWidth)}
 body.foldTabs{--tabWidth:60px}
-#desk{position:absolute;inset:0 var(--side) 0 var(--indent);container-type:inline-size}
-/* Docks take their measurements from the part of the canvas left between panels. */
-@container (min-width:960px) and (max-width:1410px){
- #desk .dock{--size:37px;--gap:15px}
- #desk #tools{left:calc(50% - 39px)}
+/* The canvas gets only the space left by the toolbars and side panels. */
+#desk{position:absolute;inset:var(--bar) var(--side) 0 var(--indent);container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+#viewport{grid-row:2}
+@container (width < 1411px){
+ #desk .dock{--size:37px}
  #desk #typeTools button{font-size:12px;min-width:49px;padding-inline:4px}
 }
-@container (max-width:959px){
- #desk .dock{--size:35px;--gap:12px}
- #desk :is(#history,#actions){top:calc(var(--gap) + 67px)}
+@container (width < 960px){
+ #toolBar{flex-wrap:wrap}
+ #tools{order:1;flex-basis:100%;justify-content:center}
+ #desk .dock{--size:35px}
  #desk #typeTools button{font-size:11px;min-width:46px;height:45px;padding:1px 5px}
  #desk #tools .divider{margin-inline:3px}
- #desk #ink{left:var(--gap);transform:none}
 }
-@container (max-width:660px){
- #desk .dock{--size:30px;--gap:8px;gap:0;padding:4px}
- #desk #tools .divider{display:none}
- #desk #navigation{bottom:62px}
- #desk #tools.tailored{flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 14px)}
- #desk #tools.tailored #typeTools{width:100%;order:1}
- #desk #typeTools button{min-width:0;flex:1;white-space:normal;line-height:1.1;padding:0 1px;height:53px}
+@container (width < 661px){
+ #toolBar,#viewBar{padding:2px 5px;column-gap:2px}
+ #desk .dock{--size:30px;gap:0}
+ #desk .divider{display:none}
+ #desk #typeTools button{min-width:0;font-size:11px;padding-inline:2px}
  #desk #typeTools button svg{width:19px;height:19px}
- #desk:has(.tailored) :is(#history,#actions){top:calc(var(--gap) + 105px)}
 }
-@container (max-width:419px){
- #desk .dock{--size:26px;padding:3px}
- #desk #ink .color span{width:14px;height:14px}
+@container (width < 525px){
+ #desk #typeTools button{width:var(--size);height:var(--size)}
+ #typeTools button span{display:none}
+ #desk .dock{--size:28px}
+ #desk #ink .color span{width:15px;height:15px}
+ #navigation{margin-left:auto}
+}
+@container (width < 365px){
+ #desk .dock{--size:25px}
+ #desk .dock svg{width:18px;height:18px}
 }
 body :is(#notice,#placement){left:calc((100% + var(--indent) - var(--side))/2);max-width:calc(100% - var(--indent) - var(--side) - 12px)}
 #strip #foldTabs{width:34px;padding:0;color:var(--soft)}
@@ -106,13 +110,14 @@ body :is(#notice,#placement){left:calc((100% + var(--indent) - var(--side))/2);m
  #tabHeading{font-size:12px;padding:20px 20px 14px}
 }
 @media(max-width:900px){#strip #tabTitle{display:none}}
-@media(max-width:765px){
- body:not(.foldTabs){--indent:60px}
- body:not(.foldTabs) #tabRail{box-shadow:8px 0 30px #13244522}
- body.reading:not(.walking){--indent:0px}
- body.walking #tabRail{bottom:45vh}
+@media(min-width:766px) and (max-width:920px){
+ body.reading:not(.foldTabs){--tabWidth:160px;--side:min(390px,100vw - 465px)}
 }
-@media(max-width:1080px){body.reading:not(.foldTabs){--indent:min(60px,var(--tabWidth))}}
+@media(max-width:765px){
+ body.reading:not(.walking){--indent:0px}
+ body.reading:not(.walking) #tabRail{display:none}
+ body.walking :is(#tabRail,#desk){bottom:45vh}
+}
 @media(prefers-reduced-motion:no-preference){
  .lip.active:before{animation:railAccent .22s ease-out}
  @keyframes railAccent{from{transform:scaleY(.15);opacity:.5}}
@@ -150,9 +155,7 @@ body :is(#notice,#placement){left:calc((100% + var(--indent) - var(--side))/2);m
 #targetName{overflow-wrap:anywhere}
 #confirmDelete,#confirmDelete:hover{background:#b93343}
 #notice{position:fixed;bottom:100px;left:calc((100% - var(--side))/2);transform:translateX(-50%);background:#1a2845;color:white;border-radius:11px;padding:12px 18px;box-shadow:0 4px 22px #1c29472c;z-index:21;pointer-events:none}
-#history,#actions,#tools{margin-top:var(--bar)}
-#reader{top:var(--bar)}
-.noDrawing #reader,.noDrawing .dock{display:none}
+.noDrawing #reader,.noDrawing :is(#toolBar,#viewBar){display:none}
 @media(min-width:1600px){:root{--bar:57px}#strip button{font-size:16px}#strip svg{width:21px;height:21px}#strip{padding:0 20px}#saved{font-size:14px}}
 @media(max-width:850px){#strip button span:not(.name,.dash),#saved:not([data-error=true]){display:none}#strip{padding:0 6px;gap:2px}#strip .barRule{margin:0 2px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

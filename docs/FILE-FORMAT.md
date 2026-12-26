@@ -15,7 +15,7 @@ it opens and refuses a file it does not understand.
       "updated": 1798275600000,        // milliseconds since 1970
       "deleted": 1798275600000,        // only when in Trash
       "tabColor": "Teal",              // only when chosen by hand
-      "selection": null, "viewWidth": 1200,
+      "selection": null, "viewWidth": 1200, "viewHeight": 700,
       "doc": { }                       // the drawing, below
     }
   ]

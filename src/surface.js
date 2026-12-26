@@ -9,7 +9,11 @@ let ratio=1,prevView,saveTimer,needFrame=false
 const uuid=()=>crypto.randomUUID?.() || Date.now()+'-'+Math.random()
 const desk=$('desk')
 ctx.onDark=prefs.darkBoard
-const xy=e=>[e.clientX-desk.offsetLeft,e.clientY], dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+function xy(e){
+ const r=paper.getBoundingClientRect()
+ return [e.clientX-r.left,e.clientY-r.top]
+}
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
 const mix=(a,b,t)=>[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]
 const world=([x,y])=>[(x-scene.view.x)/scene.view.z,(y-scene.view.y)/scene.view.z]
 const screenXY=([x,y])=>[x*scene.view.z+scene.view.x,y*scene.view.z+scene.view.y]
@@ -221,7 +225,7 @@ function drawActor(){
 }
 function render(){
  needFrame=false
- ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle=prefs.paper();ctx.fillRect(0,0,paper.clientWidth,innerHeight)
+ ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle=prefs.paper();ctx.fillRect(0,0,paper.clientWidth,paper.clientHeight)
  const v=motion.view()
  ctx.translate(v.x,v.y);ctx.scale(v.z,v.z)
  if(actor?.preview){drawActor();return}
@@ -244,7 +248,10 @@ function render(){
 }
 function repaint(){if(!needFrame){needFrame=true;requestAnimationFrame(render)}}
 function resize(){
- ratio=Math.min(2,devicePixelRatio||1);paper.width=paper.clientWidth*ratio;paper.height=innerHeight*ratio
+ ratio=Math.min(2,devicePixelRatio||1)
+ const w=Math.round(paper.clientWidth*ratio),h=Math.round(paper.clientHeight*ratio)
+ if(paper.width!==w)paper.width=w
+ if(paper.height!==h)paper.height=h
  if(editor)layoutInput()
  repaint()
 }
@@ -292,18 +299,22 @@ function changeView(v,ms=0){
  motion.glide(motion.view(),ms)
  scene.view=v;update();clearTimeout(saveTimer);saveTimer=setTimeout(save,130)
 }
-function zoom(f,x=paper.clientWidth/2,y=innerHeight/2,ms=0){
+function zoom(f,x=paper.clientWidth/2,y=paper.clientHeight/2,ms=0){
  if(gesture||editor)return
  const point=world([x,y]),z=between(scene.view.z*f,.1,6)
  changeView({x:x-z*point[0],y:y-z*point[1],z},ms)
 }
+function framed(b,maxZoom=1.6,padding=32){
+ const w=paper.clientWidth,h=paper.clientHeight,p=Math.min(padding,w/8,h/8)
+ const z=between(Math.min((w-2*p)/(b.w||1),(h-2*p)/(b.h||1)),.1,maxZoom)
+ return {x:w/2-(b.x+b.w/2)*z,y:h/2-(b.y+b.h/2)*z,z}
+}
 function fit(){
  if(!scene.items.length){changeView({x:0,y:0,z:1},280);return}
- const b=groupBounds(),z=between(Math.min((paper.clientWidth-130)/(b.w||1),(innerHeight-260)/(b.h||1)),.1,1.6)
- changeView({x:paper.clientWidth/2-(b.x+b.w/2)*z,y:innerHeight/2-(b.y+b.h/2)*z,z},380)
+ changeView(framed(groupBounds()),380)
 }
 function png(numbered=false,doc=scene){
- const b=doc.items.length?groupBounds(doc.items):{x:0,y:0,w:paper.clientWidth,h:innerHeight}
+ const b=doc.items.length?groupBounds(doc.items):{x:0,y:0,w:paper.clientWidth,h:paper.clientHeight}
  const off=document.createElement('canvas'), s=Math.min(2,7200/(b.w+120),7200/(b.h+120))
  off.width=Math.ceil((b.w+120)*s);off.height=Math.ceil((b.h+120)*s)
  const c=off.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,off.width,off.height)
@@ -323,12 +334,16 @@ function translate(o,dx,dy){
 }
 function state(){
  let [x,y]=world([0,0]),v=scene.view
- return {count:scene.items.length,undo:scene.undo.length,redo:scene.redo.length,zoom:v.z,visible:{x,y,w:paper.clientWidth/v.z,h:innerHeight/v.z},drawing:library.info(),busy:!!(gesture||editor||actor||document.querySelector('dialog[open]')),
+ return {count:scene.items.length,undo:scene.undo.length,redo:scene.redo.length,zoom:v.z,visible:{x,y,w:paper.clientWidth/v.z,h:paper.clientHeight/v.z},drawing:library.info(),busy:!!(gesture||editor||actor||document.querySelector('dialog[open]')),
  items:scene.items.map(o=>({id:o.id,type:o.type,text:o.text,bounds:bounds(o),color:o.color,by:o.by||'user',decision:o.decision||'open',links:o.links||[]}))}
 }
 window.surface={
  start(doc,connector){walk.init();connection.init(connector);library.start(doc);return true},
- zoom(f,x,y){if(x>=desk.offsetLeft&&x<desk.offsetLeft+paper.clientWidth)zoom(f,x-desk.offsetLeft,y)},download(){native?.postMessage({op:'export',name:library.info()?.name.replace(/[\/:]/g,'-'),png:png()})},
+ zoom(f,x,y){
+  const r=paper.getBoundingClientRect()
+  if(x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom)zoom(f,x-r.left,y-r.top)
+ },
+ download(){native?.postMessage({op:'export',name:library.info()?.name.replace(/[\/:]/g,'-'),png:png()})},
  async request(m){
   try{
    if(!loaded)return {error:'Board loading'}
@@ -461,7 +476,7 @@ function layoutInput(){
  const b=bounds(editor),p=screenXY([b.x+b.w/2,b.y+b.h/2]),size=between(editor.size*scene.view.z,14,80)
  let lines=label.value.split('\n'),max=Math.max(...lines.map(l=>l.length))
  let w=between(Math.max(5,max+2)*size*.66,130,paper.clientWidth-42),h=(lines.length*size*1.4)+14
- Object.assign(label.style,{left:between(p[0]-w/2,6,paper.clientWidth-w-6)+'px',top:between(p[1]-h/2,8,innerHeight-h-8)+'px',width:w+'px',height:h+'px',font:size+'px/1.4 "Chalkboard SE", sans-serif',color:prefs.ink(ctx,editor.color)})
+ Object.assign(label.style,{left:between(p[0]-w/2,6,paper.clientWidth-w-6)+'px',top:between(p[1]-h/2,8,paper.clientHeight-h-8)+'px',width:w+'px',height:h+'px',font:size+'px/1.4 "Chalkboard SE", sans-serif',color:prefs.ink(ctx,editor.color)})
 }
 function beginLabel(p,o){
  if(!o||!(shapes.includes(o.type)||o.type==='text'))o=pack({type:'text',color,width,x:p[0],y:p[1],size:29})
@@ -515,8 +530,9 @@ function startMove(e,p){
 }
 let mouse=null
 function insertion(){
- let p=mouse||[paper.clientWidth/2,Math.min(265,innerHeight*.35)]
- return world([between(p[0],155,paper.clientWidth-155),between(p[1],165,innerHeight-165)])
+ const w=paper.clientWidth,h=paper.clientHeight,p=mouse||[w/2,h/2]
+ const mx=Math.min(145,w/2),my=Math.min(105,h/2)
+ return world([between(p[0],mx,w-mx),between(p[1],my,h-my)])
 }
 paper.onpointerdown=e=>{
  if(!loaded||gesture||e.button===2)return
@@ -549,7 +565,7 @@ function track(e,final=false){
  }
  if(g.id!==e.pointerId)return
  let dx=p[0]-g.p[0],dy=p[1]-g.p[1]
- if(g.type==='hand')changeView({...g.view,x:g.view.x+mouse[0]-g.start[0],y:g.view.y+e.clientY-g.start[1]})
+ if(g.type==='hand')changeView({...g.view,x:g.view.x+mouse[0]-g.start[0],y:g.view.y+mouse[1]-g.start[1]})
  else if(g.type==='move'){
    if(g.index<0)preview=translate(g.moving,dx,dy)
    else if(connectors.includes(g.moving.type)){
@@ -668,6 +684,8 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation()}
  }
 },true)
+// Palette rows can change height without a window resize.
+new ResizeObserver(resize).observe(paper)
 window.addEventListener('resize',resize)
 prefs.init();prefs.watch(()=>{if(editor)layoutInput();repaint()})
 diagrams.init();setInk();setMode('pen')

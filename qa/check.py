@@ -10,8 +10,10 @@ with sync_playwright() as pw:
  errors=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto(app.as_uri())
- # Mouse positions are measured from the board, which starts to the right of the sidebar.
- left=page.locator('#paper').bounding_box()['x']
+ # Mouse positions are relative to the drawable rectangle.
+ rect=page.locator('#paper').bounding_box()
+ left,top=rect['x'],rect['y']
+ def move(x,y,**options):page.mouse.move(left+x,top+y,**options)
  def js(s):return page.evaluate(s)
  def req(op,**kwargs):return page.evaluate('m=>surface.request(m)',dict(op=op,**kwargs))
  def snap(name):
@@ -20,19 +22,19 @@ with sync_playwright() as pw:
  print('init',errors,req('status'))
  assert req('status')['count']==0
  snap('empty')
- page.mouse.move(left+305,235)
+ move(305,235)
  press('b')
  assert req('status')['count']==1
- page.mouse.move(left+435,293);page.mouse.down();page.mouse.move(left+505,337,steps=8);page.mouse.up()
+ move(435,293);page.mouse.down();move(505,337,steps=8);page.mouse.up()
  assert req('status')['items'][0]['bounds']['w']>300
- page.mouse.move(left+300,230);page.mouse.down();page.mouse.move(left+325,250,steps=5);page.mouse.up()
+ move(300,230);page.mouse.down();move(325,250,steps=5);page.mouse.up()
  assert req('status')['items'][0]['bounds']['x']>190
  press('t');page.keyboard.type('Start here');press('Enter')
  assert req('status')['items'][0]['text']=='Start here'
  press('p')
- page.mouse.move(left+199,500);page.mouse.down()
+ move(199,500);page.mouse.down()
  for x,y in [(221,506),(336,494),(411,499),(467,505),(479,578),(466,634),(320,623),(197,630),(199,501)]:
-  page.mouse.move(left+x,y,steps=10)
+  move(x,y,steps=10)
  page.mouse.up()
  snap('rough')
  press('c');print('tidy',req('status')['items'][-1]['type'])
@@ -46,7 +48,7 @@ with sync_playwright() as pw:
  snap('drawn')
  press('Meta+z');assert req('status')['count']==2
  press('Meta+Shift+z');assert req('status')['count']==6
- press('v');page.mouse.click(left+310,230)
+ press('v');page.mouse.click(left+310,top+230)
  print('reader',req('read',passage='4.2'))
  page.wait_for_timeout(150)
  page.click('#next');page.click('#attach')

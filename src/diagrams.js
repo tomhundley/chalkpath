@@ -243,6 +243,7 @@ const diagrams=(()=>{
    const b=document.createElement('button')
    b.dataset.type=type
    b.innerHTML=icon(type)+'<span>'+name+'</span>'
+   b.setAttribute('aria-label',name)
    b.setAttribute('aria-description',detail)
    const tip=()=>{
     tipOff()
@@ -277,8 +278,7 @@ const diagrams=(()=>{
    if(actor||gesture||editor){library.toast('Finish the current stroke first');return}
    const page=books[kind];close()
    library.example(page.title+' example',kind)
-   const z=between(Math.min((paper.clientWidth-54)/900,(innerHeight-245)/260),.15,1.6)
-   scene.view={x:(paper.clientWidth-900*z)/2,y:Math.max(142,(innerHeight-260*z)/2),z}
+   scene.view=framed({x:0,y:0,w:900,h:260})
    setMode('select')
    playExample(page.marks.map(o=>pack({...o,by:'assistant',decision:'inferred'})))
   }

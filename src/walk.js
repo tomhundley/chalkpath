@@ -111,17 +111,13 @@ const walk=(()=>{
  }
  function side(){
   if(!$('reader').hidden)reader.toggle(false)
-  const move=motion.docks()
   document.body.classList.add('reading','walking')
   $('journal').hidden=false
-  resize();move()
+  resize()
  }
  function frameBoard(){
   if(!run)return
-  const top=innerWidth<766?66:paper.clientWidth<=660?220:paper.clientWidth<960?195:175
-  const bottom=innerWidth<766?innerHeight*.46:112
-  const z=between(Math.min((paper.clientWidth-48)/930,(innerHeight-top-bottom)/555),.12,1.68)
-  changeView({z,x:paper.clientWidth/2-455*z,y:top+Math.max(0,(innerHeight-top-bottom-532*z)*.41)},320)
+  changeView(framed({x:0,y:0,w:930,h:555},1.68,24),320)
  }
  function begin(){
   const chosen=choices.filter(v=>v.on).map(v=>({...v,name:limit(v.name,64)}))

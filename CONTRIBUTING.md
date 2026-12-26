@@ -34,7 +34,7 @@ The page checks use Google Chrome, headless and offline, with an empty library. 
 They take about two minutes.
 
 The checks test the built copy, not `src/`, so run the `./build.sh` line again after each edit. When a check fails, `qa/all.sh` prints the end of its log. The rest is
-in `qa/<name>.log`. `sizes` lists any toolbars that overlap but still says PASS, and only its last 12 lines are printed. Read `qa/sizes.log` for all widths.
+in `qa/<name>.log`. `sizes` fails if the controls overlap the canvas or each other. See `qa/sizes.log` for affected widths.
 
 To check the Mac app itself, build the separate test app. It has its own identifier, settings and drawing folder:
 
