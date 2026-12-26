@@ -41,7 +41,8 @@ The first step is to move the page's messages behind one bridge, which can happe
 - Loading a document from inside the app instead of rebuilding.
 - Arrows that stay attached when a box moves.
 - SVG export.
-- Full VoiceOver testing and fixes.
+- VoiceOver testing and fixes. Chalkpath has not been tested with VoiceOver. See [Test the first drawing and sharing controls with VoiceOver (#1)](https://github.com/tomhundley/chalkpath/issues/1).
+- A worked example for Freehand in the [user guide](docs/GUIDE.md). See [Add a worked example for Freehand (#2)](https://github.com/tomhundley/chalkpath/issues/2).
 
 ## Not planned
 

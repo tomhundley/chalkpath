@@ -16,6 +16,9 @@ Documentation fixes and small bug fixes can come straight as a pull request.
 
 ## Build and test
 
+You need what the [README](README.md#install) lists, plus Google Chrome for the page checks. Run everything from the top folder of the repository.
+If you work with an AI coding tool, point it at [AGENTS.md](AGENTS.md).
+
 ```sh
 python3 -m venv .venv && source .venv/bin/activate
 python3 -m pip install -r qa/requirements.txt      # Playwright and Pillow
@@ -24,8 +27,14 @@ qa/all.sh                                          # every page check, one at a 
 qa/all.sh library sidebar                          # only the ones you name
 ```
 
+Use `qa/Chalkpath.app` only for the automated checks. Opening it as a Mac app uses your usual drawings.
+For a separate drawing library, use the native test build below.
+
 The page checks use Google Chrome, headless and offline, with an empty library. They never open your installed app or your drawings.
 They take about two minutes.
+
+The checks test the built copy, not `src/`, so run the `./build.sh` line again after each edit. When a check fails, `qa/all.sh` prints the end of its log. The rest is
+in `qa/<name>.log`. `sizes` lists any toolbars that overlap but still says PASS, and only its last 12 lines are printed. Read `qa/sizes.log` for all widths.
 
 To check the Mac app itself, build the separate test app. It has its own identifier, settings and drawing folder:
 
@@ -55,6 +64,7 @@ This one opens a window in the background for a few seconds. Leave the keyboard 
 - Match the code around you: plain JavaScript, no build step for the page and no third-party libraries in the app.
 - Words on screen are short and plain.
 - Text from a drawing, a document or a chat is never trusted. Put it on the page with `textContent`, and escape it in exports.
+- If you add a script or style sheet to `src/`, load it in `src/index.html` and add it to the `cp` line in `build.sh`.
 - If you edit `examples/library-holds.md`, run `python3 tools/book.py` and commit both files.
 - AI tools are fine. Say that you used one, and send only code that you have read, run and can explain.
 
