@@ -103,13 +103,19 @@
 <div id="notice" role="status" hidden></div>
 
 <div id="desk">
-<canvas id="paper" aria-label="Shared whiteboard" tabindex="0"></canvas>
-<div class="dock" role="toolbar" id="history" aria-label="History"></div>
-<div class="dock" role="toolbar" id="tools" aria-label="Drawing tools"></div>
-<div class="dock" role="toolbar" id="actions" aria-label="Board options"></div>
-<div class="dock" role="toolbar" id="ink" aria-label="Ink colors and thickness"></div>
-<div class="dock" role="toolbar" id="navigation" aria-label="Board view"></div>
-<textarea id="label" aria-label="Edit label" rows="1" spellcheck="false" hidden></textarea>
+ <div id="toolBar">
+  <div class="dock" role="toolbar" id="history" aria-label="History"></div>
+  <div class="dock" role="toolbar" id="tools" aria-label="Drawing tools"></div>
+  <div class="dock" role="toolbar" id="actions" aria-label="Board options"></div>
+ </div>
+ <div id="viewport">
+  <canvas id="paper" aria-label="Shared whiteboard" tabindex="0"></canvas>
+  <textarea id="label" aria-label="Edit label" rows="1" spellcheck="false" hidden></textarea>
+ </div>
+ <div id="viewBar">
+  <div class="dock" role="toolbar" id="ink" aria-label="Ink colors and thickness"></div>
+  <div class="dock" role="toolbar" id="navigation" aria-label="Board view"></div>
+ </div>
 </div>
 <div id="tip" hidden></div>
 <div id="placement" hidden role="status"></div>

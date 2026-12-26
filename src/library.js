@@ -36,7 +36,7 @@ window.library=(()=>{
   if(d){
    if(touch)d.updated=Date.now()
    d.selection=selected
-   if(paper.clientWidth>200)d.viewWidth=paper.clientWidth
+   if(paper.clientWidth>200){d.viewWidth=paper.clientWidth;d.viewHeight=paper.clientHeight}
   }
   if(!native){$('saved').textContent='Session only';return}
   $('saved').textContent='Saving…'
@@ -131,8 +131,8 @@ window.library=(()=>{
   wrap.dataset.id=id
   const t=btn('','tabBody',()=>{
    if(!idle())return
-   // An expanded list overlays the canvas in narrow windows. Dismiss after choosing.
-   if($('tabRail').offsetWidth>desk.offsetLeft&&desk.offsetLeft>0)$('foldTabs').click()
+   // Return space to the canvas after choosing a tab in a narrow window.
+   if(innerWidth<766&&!document.body.classList.contains('foldTabs'))$('foldTabs').click()
    if(store.active!==id)activate(id)
   })
   t.setAttribute('role','tab')
@@ -207,16 +207,17 @@ window.library=(()=>{
   control.setAttribute('aria-label',control.title)
   control.setAttribute('aria-expanded',String(!folded))
  }
- // Keep an already framed drawing visible when the new sidebar takes space.
+ // Keep an already framed drawing visible when a toolbar or sidebar takes space.
  // A deliberately zoomed-in or panned view stays exactly where the user put it.
- function accommodateRail(oldWidth){
-  const w=paper.clientWidth
-  if(!scene.items.length||w<=200||w===oldWidth)return
+ function accommodateView(oldWidth,oldHeight){
+  const w=paper.clientWidth,h=paper.clientHeight
+  if(!scene.items.length||w<=200||h<=0||w>=oldWidth&&h>=oldHeight)return
   const v=scene.view,b=groupBounds()
   const left=b.x*v.z+v.x,right=left+b.w*v.z
-  if(left<0||right>oldWidth||right<=w-24)return
-  const z=Math.min(v.z,(w-64)/Math.max(b.w,1))
-  scene.view={x:w/2-(b.x+b.w/2)*z,y:v.y+(b.y+b.h/2)*(v.z-z),z}
+  const top=b.y*v.z+v.y,bottom=top+b.h*v.z
+  if(left<0||right>oldWidth||top<0||bottom>oldHeight)return
+  if(right<=w-24&&bottom<=h-24)return
+  scene.view=framed(b,v.z)
   update()
  }
  function idle(){
@@ -237,7 +238,7 @@ window.library=(()=>{
   document.body.classList.toggle('noDrawing',!d)
   diagrams.palette()
   reader.restore()
-  if(d)accommodateRail(d.viewWidth??paper.clientWidth+desk.offsetLeft)
+  if(d)accommodateView(d.viewWidth??paper.clientWidth+desk.offsetLeft,d.viewHeight??innerHeight)
   setMode(selected?'select':'pen',true)
   paintTabs();loaded=true
   if(d)paper.focus()
@@ -421,9 +422,9 @@ window.library=(()=>{
   layoutTabs()
   $('foldTabs').onclick=()=>{
    if(!idle())return
-   const oldWidth=paper.clientWidth,move=motion.docks()
+   const oldWidth=paper.clientWidth,oldHeight=paper.clientHeight
    store.foldTabs=!document.body.classList.contains('foldTabs')
-   layoutTabs();resize();accommodateRail(oldWidth);move()
+   layoutTabs();resize();accommodateView(oldWidth,oldHeight)
    $('tabs').querySelector('.active')?.scrollIntoView({block:'nearest'})
    write(false)
   }

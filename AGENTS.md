@@ -41,8 +41,7 @@ Use `qa/Chalkpath.app` only for the automated checks. Opening it as a Mac app us
 For a separate drawing library, follow the native test instructions in [CONTRIBUTING.md](CONTRIBUTING.md#build-and-test).
 
 - Use `qa/all.sh` rather than running a page check on its own. Without `CHALKPATH_APP`, some checks load the installed app's page files.
-- Each check writes `qa/<name>.log`. `sizes` can say PASS and still list overlapping toolbars. `qa/all.sh` prints only its last 12 lines, so
-  read `qa/sizes.log` for all widths.
+- Each check writes `qa/<name>.log`. `sizes` fails if the controls overlap the canvas or each other. See `qa/sizes.log` for affected widths.
 - Page checks run in Chrome, and the app uses WebKit. They do not test the Mac window. `qa/native.py` does, on a separate test app.
 - Run `qa/native.py` only when the task includes native testing. It opens a window.
 - Documentation-only changes need no build. Check that links, paths and commands are right, and run `git diff --check`.

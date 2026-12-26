@@ -22,16 +22,22 @@ with sync_playwright() as pw:
  def active():return p.text_content('.lip.active .name')
  def names():return p.locator('.lip .name').all_text_contents()
  def stroke():
-  left=p.locator('#paper').bounding_box()['x']
+  rect=p.locator('#paper').bounding_box()
+  left,top=rect['x'],rect['y']
   p.click('#pen')
-  p.mouse.move(left+180,365);p.mouse.down();p.mouse.move(left+278,420,steps=6);p.mouse.up()
+  p.mouse.move(left+180,top+365);p.mouse.down();p.mouse.move(left+278,top+420,steps=6);p.mouse.up()
   assert js('screenXY(scene.items.at(-1).points[0])')==[180,365]
   assert js('screenXY(scene.items.at(-1).points.at(-1))')==[278,420]
-  p.evaluate('x=>surface.zoom(1.25,x,365)',left+180)
+  js('([x,y])=>surface.zoom(1.25,x,y)',[left+180,top+365])
   assert js('screenXY(scene.items.at(-1).points[0])')==[180,365]
   z=js('scene.view.z')
   js('surface.zoom(2,15,365)')
+  for y in (top-1,top+rect['height']):
+   js('([x,y])=>surface.zoom(2,x,y)',[left+180,y])
   assert js('scene.view.z')==z
+  p.keyboard.press('h')
+  p.mouse.move(left+120,top+90);p.mouse.down();p.mouse.move(left+146,top+112);p.mouse.up()
+  assert js('screenXY(scene.items.at(-1).points[0])')==[206,387]
  ready()
  p.click('#typeCards [data-kind=free]')
  new('Walkthrough','arch');new('Access','security')

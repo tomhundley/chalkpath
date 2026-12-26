@@ -129,14 +129,6 @@ const motion=(()=>{
   el.getAnimations().forEach(a=>a.cancel())
   el.animate(frames,{duration:ms,easing:'cubic-bezier(.2,.84,.2,1)'})
  }
- function docks(){
-  const all=[...document.querySelectorAll('.dock')].map(el=>[el,el.getBoundingClientRect()])
-  return ()=>all.forEach(([el,b])=>{
-   const next=el.getBoundingClientRect()
-   const dx=b.left-next.left,dy=b.top-next.top
-   if(dx||dy)animate(el,[{translate:dx+'px '+dy+'px'},{translate:'0px 0px'}],300)
-  })
- }
  function tab(direction){
   camera=null;effect=null
   animate(paper,[{opacity:.22,translate:'0px '+direction*18+'px'},{opacity:1,translate:'0px 0px'}],260)
@@ -211,5 +203,5 @@ const motion=(()=>{
   p.a.forEach((a,i)=>c.lineTo(...mix(a,p.b[i],f)))
   c.stroke();c.restore()
  }
- return {plan,paint,play,quiet,view,glide,tab,docks,settle,change,effects,animate}
+ return {plan,paint,play,quiet,view,glide,tab,settle,change,effects,animate}
 })()
