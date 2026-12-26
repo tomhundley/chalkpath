@@ -192,6 +192,7 @@ function hit(p,interior=true,ignored=new Set()){
  for(let i=scene.items.length-1;i>=0;i--){
   const o=scene.items[i],b=bounds(o),slop=8/scene.view.z+o.width/2
   if(ignored.has(o.id)||p[0]<b.x-slop||p[1]<b.y-slop||p[0]>b.x+b.w+slop||p[1]>b.y+b.h+slop)continue
+  if(interior&&o.target&&(p[0]<b.x||p[0]>b.x+b.w||p[1]<b.y||p[1]>b.y+b.h))continue
   if(o.type==='text'||interior&&shapes.includes(o.type))return o
   for(let path of paths(o))if(path.points&&path.points.some((q,j)=>segmentDistance(p,path.points[Math.max(0,j-1)],q)<slop))return o
  }
@@ -220,6 +221,78 @@ function inkPath(c,p,color,f=1){
 function paintObject(c,o){
  for(let p of paths(o))inkPath(c,p,o.color)
 }
+// Destinations are independent of the reader's passage links. Resolve names on demand.
+function targetOf(o){
+ const t=o?.target
+ if(!t)return null
+ if(t.drawing){
+  const name=library.destination(t.drawing)
+  return name?{drawing:t.drawing,label:'Open drawing · '+name}:null
+ }
+ if(typeof t.url!=='string'||t.url.length>2048||!/^https:\/\//.test(t.url))return null
+ try{
+  const url=new URL(t.url)
+  if(url.protocol==='https:'&&url.hostname&&!url.username&&!url.password)
+   return {url:url.href,label:'Open in browser · '+url.href}
+ }catch{}
+ return null
+}
+function setTargets(m){
+ if(!m.drawingId||!m.targets||typeof m.targets!=='object'||Array.isArray(m.targets))throw Error('Specify a drawing and targets')
+ const before=[],after=[]
+ for(const [id,t] of Object.entries(m.targets)){
+  const o=get(id)
+  if(!o)throw Error('Unknown mark')
+  const next={...o}
+  if(t===null)delete next.target
+  else{
+   if(typeof t!=='object'||Object.keys(t).length!==1||!targetOf({target:t}))throw Error('Invalid destination')
+   if(o.type!=='box'&&o.type!=='text')throw Error('Link a box or text')
+   next.target=t
+  }
+  if(JSON.stringify(o.target)!==JSON.stringify(next.target)){before.push(o);after.push(next)}
+ }
+ edit(before,after)
+ return {changed:after.length}
+}
+function badgeRadius(b,z){return Math.min(8,Math.max(4,b.h*z*.22))}
+// Ink annotations may cross a link. Shift-click uses the normal editing order.
+function selectHit(p){
+ const z=scene.view.z
+ for(let i=scene.items.length-1;i>=0;i--){
+  const o=scene.items[i]
+  if(o.type==='stroke'||connectors.includes(o.type))continue
+  const b=bounds(o),x=(b.x+b.w-p[0])*z,y=(p[1]-b.y)*z
+  const inside=x>=0&&x<=b.w*z&&y>=0&&y<=b.h*z
+  const r=badgeRadius(b,z)
+  if(o.target&&(inside||(o.type==='box'?Math.hypot(x-r,y)<=r:x>=0&&x<=b.w*z&&y>=0&&y<=b.h*z+2))&&targetOf(o))return o
+  if(inside)break
+ }
+ return hit(p)
+}
+// Draw affordances in screen space so a fit-to-window view still shows the arrow.
+function drawLink(o,z){
+ const t=targetOf(o)
+ if(!t)return
+ const b=bounds(o),text=o.type==='text',r=badgeRadius(b,z)
+ ctx.save()
+ ctx.translate(b.x+b.w,b.y+b.h)
+ ctx.scale(1/z,1/z)
+ ctx.fillStyle=ctx.strokeStyle=prefs.ink(ctx,'#085fc9')
+ ctx.lineWidth=1.2
+ if(text){
+  ctx.beginPath();ctx.moveTo(-b.w*z,1);ctx.lineTo(0,1);ctx.stroke()
+ }else{
+  ctx.translate(-r,-b.h*z)
+  ctx.beginPath();ctx.arc(0,0,r,0,2*Math.PI);ctx.fill()
+  ctx.strokeStyle=prefs.paper();ctx.stroke()
+  ctx.scale(r/8,r/8)
+  ctx.lineWidth=1.8;ctx.lineCap='round';ctx.lineJoin='round'
+  ctx.beginPath();ctx.moveTo(-3,3);ctx.lineTo(3,-3);ctx.lineTo(-2,-3)
+  ctx.moveTo(3,-3);ctx.lineTo(3,2);ctx.stroke()
+ }
+ ctx.restore()
+}
 function drawActor(){
  if(actor)motion.paint(ctx,actor,actor.time,scene.view.z)
 }
@@ -233,7 +306,7 @@ function render(){
  for(let o of scene.items){
   if(gesture?.erased?.has(o.id)||gesture?.moving?.id===o.id)continue
   if(editor?.id===o.id) {if(o.type!=='text')paintObject(ctx,{...o,text:''});continue}
-  if(!fx?.(o))paintObject(ctx,o)
+  if(!fx?.(o)){paintObject(ctx,o);if(o.target)drawLink(o,v.z)}
  }
  if(preview)paintObject(ctx,preview)
  let selectedObject=get(selected)
@@ -335,7 +408,7 @@ function translate(o,dx,dy){
 function state(){
  let [x,y]=world([0,0]),v=scene.view
  return {count:scene.items.length,undo:scene.undo.length,redo:scene.redo.length,zoom:v.z,visible:{x,y,w:paper.clientWidth/v.z,h:paper.clientHeight/v.z},drawing:library.info(),busy:!!(gesture||editor||actor||document.querySelector('dialog[open]')),
- items:scene.items.map(o=>({id:o.id,type:o.type,text:o.text,bounds:bounds(o),color:o.color,by:o.by||'user',decision:o.decision||'open',links:o.links||[]}))}
+ items:scene.items.map(o=>({id:o.id,type:o.type,text:o.text,bounds:bounds(o),color:o.color,by:o.by||'user',decision:o.decision||'open',links:o.links||[],...(o.target?{target:o.target}:{})}))}
 }
 window.surface={
  start(doc,connector){walk.init();connection.init(connector);library.start(doc);return true},
@@ -366,11 +439,13 @@ window.surface={
     if(walk.visible())throw Error('Stop Follow or use the live agent connection.')
     if(document.querySelector('dialog[open]'))throw Error('A dialog is open')
     if(!Array.isArray(m.items)||!m.items.length||m.items.length>50)throw Error('Use 1 to 50 items')
+    if(m.items.some(o=>o.target!==undefined))throw Error('Use targets to set destinations')
     const items=m.items.map(o=>pack({...o,id:uuid(),by:'assistant',decision:'inferred'}))
     await play(items,Number(m.speed)||1)
     return {added:items.map(i=>i.id),count:scene.items.length}
    }
    if(gesture||editor||document.querySelector('dialog[open]'))return {error:'The board is in use. Wait for the person drawing to finish.'}
+   if(m.op==='targets'){if(actor)throw Error('Board in use');return setTargets(m)}
    if(m.op==='undo'||m.op==='redo')step(m.op==='redo')
    else if(m.op==='fit')fit()
    else if(m.op==='tidy')tidy(m.all)
@@ -430,6 +505,7 @@ function setMode(m,keep=false){
  if(!keep||m!==mode)diagrams.clear()
  if(!keep)selected=null
  mode=m
+ paper.removeAttribute('title')
  diagrams.active(m)
  Object.keys(modes).forEach(k=>$(k).setAttribute('aria-pressed',m===k))
  paper.style.cursor=({select:'default',hand:'grab',text:'text',eraser:'cell'})[mode]||'crosshair'
@@ -523,9 +599,11 @@ function drop(type,p){
  motion.change([],[o],'drop');edit([],[o]);selected=o.id;setMode('select',true)
 }
 function startMove(e,p){
- let index=nearGrip(p),o=index>=0?get(selected):hit(p)
+ const follow=e.isTrusted&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey
+ const index=nearGrip(p),o=index>=0?get(selected):follow?selectHit(p):hit(p)
  selected=o?.id??null
- if(o)gesture={type:'move',id:e.pointerId,p,moving:o,index}
+ if(o)gesture={type:'move',id:e.pointerId,p,moving:o,index,
+  follow:index<0&&follow&&targetOf(o)}
  update()
 }
 let mouse=null
@@ -558,8 +636,10 @@ function track(e,final=false){
  mouse=xy(e)
  if(!g){
   if(mode==='select'){
-   let k=nearGrip(p)
-   paper.style.cursor=k<0?(hit(p)?'move':'default'):connectors.includes(get(selected)?.type)?'crosshair':['nwse','ns','nesw','ew'][k%4]+'-resize'
+   const k=nearGrip(p),o=k<0&&(e.shiftKey?hit(p):selectHit(p)),t=!e.shiftKey&&targetOf(o)
+   if(t)paper.title=t.label+' · Shift-click to select'
+   else paper.removeAttribute('title')
+   paper.style.cursor=k<0?(t?'pointer':o?'move':'default'):connectors.includes(get(selected)?.type)?'crosshair':['nwse','ns','nesw','ew'][k%4]+'-resize'
   }
   return
  }
@@ -567,6 +647,7 @@ function track(e,final=false){
  let dx=p[0]-g.p[0],dy=p[1]-g.p[1]
  if(g.type==='hand')changeView({...g.view,x:g.view.x+mouse[0]-g.start[0],y:g.view.y+mouse[1]-g.start[1]})
  else if(g.type==='move'){
+   if(g.follow&&Math.hypot(dx,dy)*scene.view.z>=4)g.follow=null
    if(g.index<0)preview=translate(g.moving,dx,dy)
    else if(connectors.includes(g.moving.type)){
     const old=g.moving
@@ -614,7 +695,13 @@ function endGesture(e,cancel=false){
    }
   if(g.type==='eraser')edit(scene.items.filter(o=>g.erased.has(o.id)),[])
   else if(g.type==='move'){
-   if(obj&&dist(g.p,world(xy(e)))>.15)edit([g.moving],[obj])
+   if(g.follow&&e.isTrusted){
+    selected=null
+    paper.removeAttribute('title')
+    if(g.follow.drawing){library.activate(g.follow.drawing,true);return}
+    if(native)native.postMessage({op:'reference',url:g.follow.url})
+    else library.toast(g.follow.url)
+   }else if(obj&&dist(g.p,world(xy(e)))>.15)edit([g.moving],[obj])
   }else if(g.type==='hand'){save()}
   else if(shapes.includes(g.type)&&dist(g.start,xy(e))<4){drop(g.type,g.p)}
   else if(obj){

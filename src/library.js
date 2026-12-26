@@ -227,7 +227,7 @@ window.library=(()=>{
   return true
  }
  let loadedOnce=false,lastSlot=0
- function present(){
+ function present(keepSelect=false){
   walk.leave();connection.reset()
   loaded=false;diagrams.clear();clearTimeout(saveTimer);releasePan();tipOff()
   const d=current()
@@ -239,16 +239,16 @@ window.library=(()=>{
   diagrams.palette()
   reader.restore()
   if(d)accommodateView(d.viewWidth??paper.clientWidth+desk.offsetLeft,d.viewHeight??innerHeight)
-  setMode(selected?'select':'pen',true)
+  setMode(keepSelect||selected?'select':'pen',true)
   paintTabs();loaded=true
   if(d)paper.focus()
  }
- function activate(id){
+ function activate(id,keepSelect=false){
   if(!byId(id)||byId(id).deleted)throw Error('Unknown drawing')
   if($('shelf').open)$('shelf').close()
   if(current())current().selection=selected
   if(!store.tabs.includes(id))store.tabs.push(id)
-  store.active=id;present();write(false)
+  store.active=id;present(keepSelect);write(false)
  }
  function closeTab(id){
   const index=store.tabs.indexOf(id)
@@ -486,7 +486,7 @@ window.library=(()=>{
  function remote(m){
   if(m.op==='drawings')return list()
   if(gesture||actor||editor||document.querySelector('dialog[open]:not(#shelf)'))throw Error('Drawing in use')
-  if(m.op==='switch')activate(m.id)
+  if(m.op==='switch')activate(m.id,mode==='select')
   else if(m.op==='new'){
    if(typeof m.name!=='string'||!m.name.trim()||m.name.length>96||taken(m.name.trim()))throw Error('Use a new name')
    if(m.kind!==undefined&&!diagrams.valid(m.kind))throw Error('Unknown drawing type')
@@ -494,5 +494,9 @@ window.library=(()=>{
   }else throw Error('Unknown action')
   return list()
  }
- return {hideOptions,refreshTabs:()=>paintTabs(false),session,activate,group:id=>store.drawings.filter(d=>!d.deleted&&d.doc.story?.id===id),start,info,write,saved,command,flush,remote,toast,example:(base,kind)=>create(unique(base),null,kind)}
+ function destination(id){
+  const d=byId(id)
+  return d&&!d.deleted&&d!==current()?d.name:null
+ }
+ return {destination,hideOptions,refreshTabs:()=>paintTabs(false),session,activate,group:id=>store.drawings.filter(d=>!d.deleted&&d.doc.story?.id===id),start,info,write,saved,command,flush,remote,toast,example:(base,kind)=>create(unique(base),null,kind)}
 })()

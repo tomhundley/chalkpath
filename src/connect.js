@@ -82,7 +82,7 @@ const connection=(()=>{
   const s=state(),v=s.visible
   const area={x:v.x+40/s.zoom,y:v.y+205/s.zoom,w:v.w-80/s.zoom,h:Math.max(0,v.h-320/s.zoom)}
   return {drawing:s.drawing,visible:v,suggestedArea:area,access:walk.live()?'follow':access,
-    marks:s.items.map(({links,...o},i)=>{
+    marks:s.items.map(({links,target,...o},i)=>{
      const item=scene.items[i]
      if(connectors.includes(o.type))o.direction=[item.x,item.y,item.x+item.w,item.y+item.h]
      return o

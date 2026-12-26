@@ -8,6 +8,7 @@ could expose people's drawings. One person maintains this project, so allow a fe
 ## What Chalkpath does and does not do
 
 - The app makes no network calls and listens on no port. Its page has a content security policy that blocks remote content.
+- Clicking an HTTPS reference asks for confirmation before macOS passes the address to your browser. Cancel is the default. Link addresses are stored with the drawing, so keep credentials out of URLs.
 - Drawings are saved in `~/Library/Application Support/Chalkpath/drawings.json`, in a folder only your macOS user can open. They are **not encrypted** by Chalkpath.
 - The app never edits a chat client's settings. You run the setup command yourself.
 - `build.sh` signs the app on your Mac only. It is not signed or notarised by Apple. The app does not run in the macOS sandbox.

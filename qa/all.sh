@@ -4,7 +4,7 @@
 cd "$(dirname "$0")/.."
 export CHALKPATH_APP="$PWD/qa/Chalkpath.app"
 names=("$@")
-if (( ! $#names ));then names=(builds document connector themes sizes library sidebar interactions restore stress follow check play);fi
+if (( ! $#names ));then names=(builds document connector themes sizes library links sidebar interactions restore stress follow check play);fi
 failed=0
 for name in $names;do
  start=$SECONDS

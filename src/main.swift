@@ -193,6 +193,18 @@ final class Studio: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptM
             NSPasteboard.general.clearContents()
             let success=NSPasteboard.general.setString(command,forType:.string)
             view.evaluateJavaScript("connection.copied(\(success))")
+        case "reference":
+            guard let raw=body["url"] as? String, raw.utf8.count<=2048,
+                  let url=URL(string:raw), url.scheme=="https", let host=url.host, !host.isEmpty,
+                  url.user==nil, url.password==nil, window.attachedSheet==nil else{return}
+            let ask=NSAlert()
+            ask.messageText="Open \(host) in your browser?"
+            ask.informativeText=raw
+            ask.addButton(withTitle:"Cancel")
+            ask.addButton(withTitle:"Open Link")
+            ask.beginSheetModal(for:window){answer in
+                if answer == .alertSecondButtonReturn { NSWorkspace.shared.open(url) }
+            }
         case "save":
             do {
                 guard let data=(body["doc"] as? String)?.data(using:.utf8) else {return}

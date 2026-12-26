@@ -58,6 +58,23 @@ rules for holding a book. Nine steps across four diagrams show where two systems
 
 ![In a dark checkout flowchart, “Paid?” branches to “Send receipt” for yes and “Try another card” for no. A handwritten note asks, “What if they close the page here?”](docs/images/dark.png)
 
+## Follow a link
+
+In **Select**, click a box with a blue arrow or an underlined label. Hover to see the destination.
+A drawing opens in Select, even if its tab was closed. For an HTTPS link, review the address and choose **Open Link** or **Cancel**.
+Drag to move a linked mark, or Shift-click to select it without following the link.
+
+To add links locally, get the destination drawing ID from `./chalkpath drawings` and the active drawing and mark IDs from `./chalkpath status`.
+Replace the sample IDs below before running the command.
+
+```sh
+./chalkpath send '{"op":"targets","drawingId":"overview-id","targets":{"box-id":{"drawing":"details-id"},"text-id":{"url":"https://example.org/guide"}}}'
+```
+
+The edit applies to the active drawing in one undo step. Set a mark’s target to `null` to unlink it.
+Links follow renamed drawings and become inactive if the destination is in the trash.
+A connected chat cannot set or read the destinations through the connector.
+
 ## Documentation
 
 | Read this | For |

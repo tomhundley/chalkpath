@@ -46,6 +46,7 @@ it opens and refuses a file it does not understand.
 - `by` is `assistant` for a mark added by a chat or the command line. It is missing on yours.
 - `decision` is `open`, `inferred` or `accepted`. Missing means `open`.
 - `links` are passage keys: the passage number and a short hash of its words.
+- On a box or text mark, optional `target` holds either `{"drawing":"drawing-id"}` for a different drawing in this library or `{"url":"https://example.org/guide"}` for a browser reference. Removing the link removes this field.
 - `neat` marks a tidied sketch. `amended` marks one edited after its walkthrough step.
 
 ## Other files in the folder

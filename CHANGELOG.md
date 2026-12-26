@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Follow a drawing link in Select and keep Select active on arrival. Linked boxes show arrows and linked labels are underlined.
+- Open HTTPS references after reviewing the destination in a confirmation dialog.
+
 ## 1.0.0 · 2026-12-26
 
 First public release.
