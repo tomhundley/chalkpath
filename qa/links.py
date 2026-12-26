@@ -45,10 +45,27 @@ with sync_playwright() as pw:
  assert p.evaluate("paper.style.cursor")=='move'
  p.mouse.move(*point('out'))
  assert p.evaluate("paper.style.cursor")=='pointer' and 'Details' in p.evaluate('paper.title')
+ def pixels():
+  return p.evaluate('()=>{render();return paper.toDataURL()}')
+ for theme in ['light','dark']:
+  p.evaluate("theme=>prefs.set({theme,whiteBoard:false})",theme)
+  p.mouse.move(*point('ordinary'))
+  plain=pixels()
+  exported=req('image')
+  p.mouse.move(*point('out'))
+  assert p.evaluate('hoveredLink?.id')=='out' and pixels()!=plain
+  assert req('image')==exported
+  if os.getenv('GLOW_SCREENSHOT'):p.screenshot(path=os.environ['GLOW_SCREENSHOT']+theme+'.png')
+  p.mouse.move(1,1)
+  assert p.evaluate('hoveredLink===null') and pixels()==plain
+  p.mouse.move(*point('label'))
+  assert p.evaluate('hoveredLink?.id')=='label' and pixels()!=plain
+ p.mouse.move(*point('out'))
  p.wait_for_timeout(200)
  if os.getenv('LINKS_SCREENSHOT'):p.screenshot(path=os.environ['LINKS_SCREENSHOT'])
  p.mouse.click(*point('out'))
  check('b')
+ assert p.evaluate('hoveredLink===null')
  assert links('b',back={'drawing':'a'})=={'changed':1}
  p.mouse.click(*point('back'))
  check('a')
