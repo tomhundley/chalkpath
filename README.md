@@ -42,21 +42,21 @@ If you loaded your own document, run `python3 tools/book.py` before you pull, an
 5. Press **Y** to watch the drawing retrace itself.
 
 To see the bigger idea, click **Follow**, choose **Example**, then **Start walkthrough**. A made-up library works out its
-rules for holding a book. Nine steps across four diagrams show where two systems disagree about who is next in line.
+rules for holding a book. Nine steps across four diagrams show where two systems disagree about Dana’s place in line.
 
 ## What it does
 
 | | |
 |---|---|
-| **Six kinds of drawing** | Flowchart, architecture, sequence, data model, security and freehand. Each has its own shapes and a guide with a worked example. |
+| **Six kinds of drawing** | Flowchart, architecture, sequence, data model, security and freehand. The first five each have a shape guide with a worked example. Freehand does not. |
 | **Hand-drawn, tidy when you want** | A marker writes out shapes and lettering. Clean up one sketch or all of them, and undo it if you liked the rough one. |
-| **Draw with a chat** | Works with Claude Code, Codex, Gemini CLI and other local MCP clients. Sharing is off until you turn it on, for one tab, view only or view and draw. |
+| **Draw with a chat** | Works with Claude Code, Codex, Gemini CLI and other local MCP clients. Sharing is off until you turn it on. Share one tab, view only or view and draw, or start a live walkthrough, which shares all of its new tabs. |
 | **Follow a design** | A chat adds one documented step at a time: what, why, the security effect, and whether it rests on a requirement, code or an assumption. |
 | **Read beside the board** | Open a requirements document next to the drawing and link each mark to the passage it comes from. |
 | **Hand it over** | Export a PNG, or one HTML file with the diagrams, decisions, sources, notes and open questions. |
 | **Tabs, trash and themes** | Many drawings open at once, 100 steps of undo in each, nothing deleted for good by accident, light and dark. |
 
-![The same board in the dark theme](docs/images/dark.png)
+![In a dark checkout flowchart, “Paid?” branches to “Send receipt” for yes and “Try another card” for no. A handwritten note asks, “What if they close the page here?”](docs/images/dark.png)
 
 ## Documentation
 
@@ -81,8 +81,8 @@ where help would count most.
 
 - Chalkpath runs on the Mac only, and the interface is in English.
 - It is built for one person and their chat clients on one Mac. There is no live sharing between people.
-- VoiceOver has not been fully tested. Reports are very welcome.
-- Turning on sharing lets **every** local chat client that uses the Chalkpath connector read that tab. A chat may send what it reads to its own AI provider.
+- Chalkpath has not been tested with VoiceOver. Reports are very welcome.
+- Turning on sharing lets **every** local chat client that uses the Chalkpath connector read that tab, or all the new tabs of a live walkthrough. Pausing a walkthrough leaves those tabs readable. **Stop** ends its access. A chat may send what it reads to its own AI provider.
 
 ## Licence
 
