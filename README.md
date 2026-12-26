@@ -60,7 +60,7 @@ rules for holding a book. Nine steps across four diagrams show where two systems
 
 ## Follow a link
 
-In **Select**, click a box with a blue arrow or an underlined label. Hover to see the destination.
+In **Select**, click a box with a blue arrow or an underlined label. Hover to brighten the glow and see the destination.
 A drawing opens in Select, even if its tab was closed. For an HTTPS link, review the address and choose **Open Link** or **Cancel**.
 Drag to move a linked mark, or Shift-click to select it without following the link.
 

@@ -270,6 +270,16 @@ function selectHit(p){
  }
  return hit(p)
 }
+// Highlight only on changes of destination. No loop runs on a resting canvas.
+let hoveredLink=null
+function highlightLink(mark=null){
+ if(!mark)paper.removeAttribute('title')
+ if(hoveredLink===mark)return
+ hoveredLink=mark
+ repaint()
+}
+paper.addEventListener('pointerleave',()=>highlightLink())
+window.addEventListener('blur',()=>highlightLink())
 // Draw affordances in screen space so a fit-to-window view still shows the arrow.
 function drawLink(o,z){
  const t=targetOf(o)
@@ -279,11 +289,27 @@ function drawLink(o,z){
  ctx.translate(b.x+b.w,b.y+b.h)
  ctx.scale(1/z,1/z)
  ctx.fillStyle=ctx.strokeStyle=prefs.ink(ctx,'#085fc9')
- ctx.lineWidth=1.2
+ const over=hoveredLink===o
+ const glow=prefs.darkBoard()?'#68c5ff':'#1971ed'
+ ctx.lineWidth=over?2:1.2
+ if(over){
+  ctx.save()
+  ctx.fillStyle=glow;ctx.globalAlpha=.09
+  ctx.beginPath();ctx.roundRect(-b.w*z,-b.h*z,b.w*z,b.h*z,5);ctx.fill()
+  ctx.restore()
+ }
  if(text){
+  ctx.save()
+  ctx.strokeStyle=glow;ctx.globalAlpha=over ? .24 : .12;ctx.lineWidth=over?6:4
+  ctx.beginPath();ctx.moveTo(-b.w*z,1);ctx.lineTo(0,1);ctx.stroke()
+  ctx.restore()
   ctx.beginPath();ctx.moveTo(-b.w*z,1);ctx.lineTo(0,1);ctx.stroke()
  }else{
   ctx.translate(-r,-b.h*z)
+  const outer=r+(over?10:6),halo=ctx.createRadialGradient(0,0,r-1,0,0,outer)
+  halo.addColorStop(0,glow+(over?'99':'5c'));halo.addColorStop(1,glow+'00')
+  ctx.save();ctx.fillStyle=halo
+  ctx.fillRect(-outer,-outer,outer*2,outer*2);ctx.restore()
   ctx.beginPath();ctx.arc(0,0,r,0,2*Math.PI);ctx.fill()
   ctx.strokeStyle=prefs.paper();ctx.stroke()
   ctx.scale(r/8,r/8)
@@ -369,7 +395,7 @@ function step(redo=false){
 }
 function changeView(v,ms=0){
  if(editor)return
- motion.glide(motion.view(),ms)
+ highlightLink();motion.glide(motion.view(),ms)
  scene.view=v;update();clearTimeout(saveTimer);saveTimer=setTimeout(save,130)
 }
 function zoom(f,x=paper.clientWidth/2,y=paper.clientHeight/2,ms=0){
@@ -505,7 +531,7 @@ function setMode(m,keep=false){
  if(!keep||m!==mode)diagrams.clear()
  if(!keep)selected=null
  mode=m
- paper.removeAttribute('title')
+ highlightLink()
  diagrams.active(m)
  Object.keys(modes).forEach(k=>$(k).setAttribute('aria-pressed',m===k))
  paper.style.cursor=({select:'default',hand:'grab',text:'text',eraser:'cell'})[mode]||'crosshair'
@@ -615,7 +641,7 @@ function insertion(){
 paper.onpointerdown=e=>{
  if(!loaded||gesture||e.button===2)return
  if(editor){endLabel(true);return}
- motion.settle();tipOff();paper.focus({preventScroll:true})
+ highlightLink();motion.settle();tipOff();paper.focus({preventScroll:true})
  const p=world(xy(e)),type=pan||e.button===1?'hand':mode
  if(type==='text'){diagrams.clear();beginLabel(p,hit(p));return}
  if(e.detail===2 && type==='select' && hit(p)){beginLabel(p,hit(p));return}
@@ -637,8 +663,8 @@ function track(e,final=false){
  if(!g){
   if(mode==='select'){
    const k=nearGrip(p),o=k<0&&(e.shiftKey?hit(p):selectHit(p)),t=!e.shiftKey&&targetOf(o)
+   highlightLink(t?o:null)
    if(t)paper.title=t.label+' · Shift-click to select'
-   else paper.removeAttribute('title')
    paper.style.cursor=k<0?(t?'pointer':o?'move':'default'):connectors.includes(get(selected)?.type)?'crosshair':['nwse','ns','nesw','ew'][k%4]+'-resize'
   }
   return
