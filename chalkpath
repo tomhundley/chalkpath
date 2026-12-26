@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""Drive the open board from a terminal. Try ./chalkpath status, ./chalkpath look file.png or ./chalkpath send '{"op":"draw","items":[...]}'."""
+import json,sys,os,time,uuid,base64,pathlib
+os.umask(0o077)
+root=pathlib.Path.home()/'Library/Application Support/Chalkpath'
+op=sys.argv[1] if len(sys.argv)>1 else 'status'
+if op=='send': cmd=json.loads(sys.argv[2] if len(sys.argv)>2 else sys.stdin.read())
+elif op in ('status','drawings','look','read','undo','redo','fit','tidy','image'):cmd=dict(op=op)
+else: sys.exit(__doc__)
+if not (root/'requests').is_dir():sys.exit('Open Chalkpath first.')
+name=str(time.time_ns())+'-'+uuid.uuid4().hex+'.json'
+request=root/'requests'/name
+tmp=request.with_suffix('.part')
+reply=root/'replies'/name
+tmp.write_text(json.dumps(dict(cmd,expires=time.time()+10),allow_nan=False))
+tmp.rename(request)
+for i in range(1300):
+ if reply.exists():
+  r=json.loads(reply.read_bytes())
+  reply.unlink()
+  if 'error' in r:sys.exit(str(r['error']))
+  if 'png' in r:
+   path=pathlib.Path(sys.argv[2]) if op in ('look','image') and len(sys.argv)>2 else root/'view.png'
+   path.write_bytes(base64.b64decode(r['png']));print(path)
+  else:print(json.dumps(r,ensure_ascii=False,indent=2))
+  break
+ time.sleep(.05)
+else:sys.exit('No acknowledgement. Inspect the board before retrying.')

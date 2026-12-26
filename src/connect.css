@@ -1,0 +1,34 @@
+#strip #connect.sharing{background:#d9f3e9;color:#036348;font-weight:640}
+#strip #connect.sharing:before{content:'';width:7px;height:7px;border-radius:50%;background:#118763}
+#connection{width:min(560px,94%);padding:24px 28px;max-height:95vh}
+#connection header,#connection footer,.connectRow,#setupBox,#shareChoice{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#connection h2{font-size:26px}
+#connection button{width:auto;height:37px;font-size:14px;background:var(--hover);color:var(--text);border-radius:9px;padding:0 14px}
+#connection button:hover{color:var(--accent);background:var(--active)}
+#connection #leaveConnect{font-size:24px;background:transparent;padding:0 10px}
+#connection p{font-size:14px;color:var(--soft);margin:7px 0 12px;line-height:1.42}
+#connection .intro{font-size:15px;margin:4px 15px 17px 0}
+.connectRow{font-size:16px;font-weight:620;border-top:1px solid var(--edge);padding-top:17px}
+.connectRow strong{font-weight:620;flex-shrink:0}
+#connection select{background:var(--paper);border:1px solid var(--edge);border-radius:8px;color:var(--text);font:500 14px system-ui;padding:6px;max-width:54%}
+#connection select:focus-visible{outline:2px solid var(--accent)}
+#setupBox{padding:11px 12px 11px 15px;border-radius:12px;background:var(--rail);margin-bottom:18px}
+#setupText{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,Menlo,monospace;user-select:text;-webkit-user-select:text}
+#connection #copySetup{background:var(--paper);border:1px solid var(--edge);color:var(--accent);height:33px;flex:none}
+#sharingName,#activity{font-size:13px;font-weight:450;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#access{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:4px;border-radius:12px;background:var(--rail);margin:12px 0 8px}
+#access button{background:transparent}
+#access button[aria-pressed=true]{color:var(--accent);background:var(--paper);font-weight:660;box-shadow:0 1px 4px #19263f21}
+#shareChoice{justify-content:start;gap:7px;font-size:14px;font-weight:540}
+#shareChoice input{height:16px;width:16px;accent-color:var(--accent)}
+#shareChoice:has(:disabled){color:var(--soft)}
+#connection .privacy{margin:12px 0 18px;font-size:13px}
+#connection #applyAccess{background:var(--accent);color:white;min-width:102px}
+@media(max-width:1100px){#strip #connect span{display:none}#strip #connect{padding:0 7px}}
+@media(max-width:650px){#strip>button:not(#more,#create){padding:0 5px}#connection{padding:13px 16px}}
+@media(max-height:640px){
+ #connection{padding-block:12px}
+ #connection .intro,#connection p,#connection .privacy{font-size:13px;margin:5px 0}
+ .connectRow{padding-top:7px}
+ #access,#setupBox{margin-block:6px}
+}

@@ -1,0 +1,8 @@
+*.app/
+qa/*.png
+qa/*.jpg
+qa/*.log
+qa/*.html
+qa/builds-*/
+__pycache__/
+.DS_Store

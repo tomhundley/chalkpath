@@ -1,0 +1,129 @@
+/* Profile menu and Settings. */
+#strip #profile{width:34px;padding:0}
+#profileMenu{position:fixed;right:11px;top:calc(var(--bar) - 3px);z-index:19;width:236px;max-width:calc(100vw - 22px);max-height:calc(100vh - var(--bar) - 8px);overflow:auto;border-radius:14px;border:1px solid var(--edge);background:var(--paper);padding:6px;box-shadow:0 14px 38px #14203c21}
+#profileMenu button{width:100%;height:37px;padding:0 11px;display:flex;align-items:center;gap:9px;border-radius:8px;font-size:14px;text-align:left}
+#profileMenu button:focus-visible{outline-offset:-2px}
+#profileMenu svg{width:19px;height:19px;flex:none}
+#profileMenu .tick{margin-left:auto;visibility:hidden;color:var(--accent)}
+#profileMenu [aria-checked=true] .tick{visibility:visible}
+#profileMenu [aria-checked=true]{font-weight:620}
+#profileMenu hr{border:0;border-top:1px solid var(--edge);margin:5px 6px}
+#profileMenu kbd{margin-left:auto;color:var(--soft);font:13px system-ui}
+.menuLabel{padding:7px 11px 5px;font-size:12px;font-weight:620;color:var(--soft)}
+#settings{width:min(500px,94vw);padding:24px 28px;max-height:94vh;overflow:auto}
+#settings footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#settings h2{font-size:26px}
+#settings section{border-top:1px solid var(--edge);padding:17px 0 18px;margin-top:17px}
+#settings section+section{margin-top:0}
+#settings footer{border-top:1px solid var(--edge);padding-top:17px}
+#settings h3{font-size:16px;font-weight:620;margin:0 0 10px}
+#settings p{font-size:14px;color:var(--soft);margin:9px 0 0;line-height:1.42}
+#themeChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px;border:0;margin:0;border-radius:12px;background:var(--rail)}
+#themeChoices label{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:41px;border-radius:9px;font-size:15px;font-weight:500;cursor:pointer}
+#themeChoices input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#themeChoices label:hover{background:var(--hover)}
+#themeChoices label:has(:checked){color:var(--accent);background:var(--paper);font-weight:660;box-shadow:0 0 0 1px var(--edge),0 1px 4px #19263f21}
+#themeChoices label:has(:focus-visible){outline:2px solid var(--focus);outline-offset:1px}
+#themeChoices svg{width:19px;height:19px}
+.switchRow{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:16px;font-weight:620;cursor:pointer}
+#whiteBoard{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:42px;height:25px;margin:0;border-radius:13px;background:var(--track);cursor:pointer;transition:background-color .15s}
+#whiteBoard:before{content:'';position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:white;box-shadow:0 1px 2px #0004;transition:transform .15s}
+#whiteBoard:checked{background:#3056d2}
+#whiteBoard:checked:before{transform:translateX(17px)}
+#whiteBoard:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#settings button{height:39px;padding:0 16px;font-size:14px;border-radius:10px}
+#settings #restoreSettings{background:var(--hover);color:var(--text)}
+#settings #restoreSettings:disabled{color:var(--soft);opacity:.65}
+@media(max-width:480px){#settings{padding:16px}#themeChoices svg{display:none}}
+@media(max-height:480px){#settings{padding-block:12px}#settings section{padding:10px 0;margin-top:10px}}
+
+:root{--focus:#4f76ff;--track:#8590a5;--board:#fff}
+html{color-scheme:light}
+body{background:var(--board)}
+#label{background:color-mix(in srgb,var(--board) 96%,transparent)}
+.color span{background:var(--color)}
+
+/* Dark. Light values stay in the feature style sheets. */
+html[data-theme=dark]{color-scheme:dark;--paper:#222937;--edge:#3c4452;--text:#e8ecf4;--hover:#313d50;--active:#384e7d;--accent:#bbd2ff;--rail:#191f2b;--soft:#adb9d0;--danger:#ff96a2;--focus:#8fb0ff;--track:#77849d;color:var(--text)}
+html[data-board=dark]{--board:#151a24}
+html[data-board=dark] .color span{background:var(--shown)}
+html[data-board=dark] .color[aria-pressed=true] span{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--shown)}
+/* A white board in Dark shows true ink, so its swatches sit on white too. */
+html[data-theme=dark][data-board=white] #ink{background:white;--text:#27334b;--active:#e7eeff;--edge:#e2e6ee;--accent:#345ae0;--hover:#f0f3f9}
+html[data-theme=dark] button:disabled{color:#6d7a93}
+html[data-theme=dark] button:focus-visible{outline-color:var(--focus)}
+html[data-theme=dark] :is(#tip,#notice,#placement){background:#40506f;color:#fff}
+html[data-theme=dark] dialog::backdrop{background:#05080fa0}
+html[data-theme=dark] #tabPicker::backdrop{background:transparent}
+html[data-theme=dark] :is(#options,#profileMenu,dialog){box-shadow:0 18px 60px #0009}
+html[data-theme=dark] :is(#strip #save:hover){border-color:#7891cf}
+html[data-theme=dark] #cards .thumb em{background:#e6edff;color:#284dc7}
+
+html[data-theme=dark] #reader{background:var(--paper);border-color:var(--edge);--text:#e8ecf4;--hover:#313d50;--active:#384e7d;--accent:#bbd2ff}
+html[data-theme=dark] :is(#reader header,#reader footer){border-color:var(--edge)}
+html[data-theme=dark] :is(#reader small,#position,#origin,#prompt,#prose article b){color:var(--soft)}
+html[data-theme=dark] #reader button{background:#313b4d}
+html[data-theme=dark] #reader button:hover{background:#40506f}
+html[data-theme=dark] #reader #closeBook{background:none}
+html[data-theme=dark] #reader #verdicts button{background:#1b2230}
+html[data-theme=dark] #reader #verdicts button:hover{background:#26303f}
+html[data-theme=dark] :is(#reader select,#reader textarea){color:var(--text);background:var(--rail);border-color:#55617a;outline-color:var(--focus)}
+html[data-theme=dark] #reader #follow{background:#3056d2;color:#fff}
+html[data-theme=dark] #reader #handoff{background:#30426b;color:#cfdfff}
+html[data-theme=dark] :is(#prose article,#verdicts button){color:var(--toneDark,var(--text))}
+html[data-theme=dark] #prose article:hover{background:#2a3344}
+html[data-theme=dark] #prose article.readNow{background:#243047;box-shadow:inset 4px 0 #7f9ff5}
+html[data-theme=dark] #prose article[data-kind^=Table]{border-color:var(--edge)}
+html[data-theme=dark] :is(#prose mark,#prose .present){background:#48639f;color:#fff;box-shadow:0 0 0 3px #48639f}
+
+html[data-theme=dark] #diagramGuide{background:var(--paper);color:var(--text);--edge:#3c4452;--accent:#bbd2ff;--text:#e8ecf4;--hover:#313d50}
+html[data-theme=dark] #diagramGuide button{color:#c3cde0}
+html[data-theme=dark] #diagramGuide #genres button[aria-pressed=true]{background:var(--active);color:var(--accent)}
+html[data-theme=dark] #diagramGuide .film button{color:var(--accent)}
+html[data-theme=dark] .sketch{border-color:var(--edge);background:radial-gradient(circle,#8fa8dd2a .9px,transparent 1px) 0 0 / 18px 18px,#151a24}
+html[data-theme=dark] #seek{background:linear-gradient(to right,#7f9ff5 var(--progress),#46526a var(--progress)) center/100% 4px no-repeat}
+html[data-theme=dark] #seek::-webkit-slider-thumb{background:#8fb0ff;border-color:#151a24;box-shadow:0 0 0 1px #8fb0ff}
+html[data-theme=dark] #stencil button svg:first-child{color:#9dbaff}
+html[data-theme=dark] #stencil button svg:last-child{color:#8897b3}
+html[data-theme=dark] #stencil strong{color:var(--text)}
+html[data-theme=dark] :is(#stencil small,#diagramGuide footer){color:var(--soft)}
+html[data-theme=dark] #diagramGuide #stencil .writing{background:color-mix(in srgb,var(--nib) 16%,var(--paper))}
+html[data-theme=dark] #stencil .writing :is(strong,svg:first-child){color:var(--nib)}
+html[data-theme=dark] #diagramGuide #tryExample{color:#fff}
+html[data-theme=dark] #chooser{--tint:#151a24;--grid:#8fa8dd2a}
+
+html[data-theme=dark] #connection #applyAccess{background:#3056d2;color:#fff}
+html[data-theme=dark] :is(#connection #access button[aria-pressed=true],#themeChoices label:has(:checked)){background:var(--active)}
+html[data-theme=dark] #strip #connect.sharing{background:#174a3d;color:#a5efd3}
+html[data-theme=dark] #strip #connect.sharing:before{background:#3fd6a5}
+
+html[data-theme=dark] :is(#walkChooser,#journal,#sharePassage){--soft:#adb9d0;--text:#e8ecf4;--edge:#3c4452;--hover:#313d50;--accent:#bbd2ff;--active:#384e7d;background:var(--paper)}
+html[data-theme=dark] #startWalk.waiting:after{border-color:var(--rail)}
+html[data-theme=dark] #sourcePick{background:var(--rail)}
+html[data-theme=dark] #sourcePick button[aria-pressed=true]{background:var(--active);color:var(--accent)}
+html[data-theme=dark] #walkIntro{background:var(--rail);border-color:var(--edge)}
+html[data-theme=dark] #route{background:radial-gradient(circle,#8fa8dd2a .8px,transparent 1px) 0 0/15px 15px,#151a24}
+html[data-theme=dark] .idea:hover{background:#2a3344}
+html[data-theme=dark] [data-kind=flow]{--tone:#b3caff;--shade:#2a3c66}
+html[data-theme=dark] [data-kind=arch]{--tone:#d6c3ff;--shade:#40335f}
+html[data-theme=dark] [data-kind=sequence]{--tone:#93e6da;--shade:#1c4a48}
+html[data-theme=dark] [data-kind=security]{--tone:#ffbda9;--shade:#5a3129}
+html[data-theme=dark] :is(.genre,#viewChips button){color:var(--tone,#d0d9e8);background:var(--shade,#39445a)}
+html[data-theme=dark] :is(.idea input:not([type=checkbox]),#moreKind,#noteText,#passageChoice){background:var(--rail);color:var(--text);border-color:#55617a}
+html[data-theme=dark] :is(#walkChooser #beginWalk,#journal #pauseWalk,#journal #addNote){color:#fff}
+html[data-theme=dark] .following .runline i{background:#3fd6a5;box-shadow:0 0 0 5px #1d4a3f}
+html[data-theme=dark] #runBar{background:#39445a}
+html[data-theme=dark] #runBar div{background:#7f9ff5}
+html[data-theme=dark] #timeline{background:var(--rail)}
+html[data-theme=dark] :is(#timeline article,.emptyLog){background:var(--paper);border-color:var(--edge)}
+html[data-theme=dark] #timeline article:last-child{border-color:#6680c0}
+html[data-theme=dark] #timeline article+article:before{background:var(--edge)}
+html[data-theme=dark] .stepHead span{color:#b3caff;background:#2a3c66}
+html[data-theme=dark] :is([data-basis=question],[data-basis=assumption]) .stepHead span{color:#ffd993;background:#523f1c}
+html[data-theme=dark] [data-basis=extra] .stepHead span{color:#d6c3ff;background:#40335f}
+html[data-theme=dark] [data-basis=conflict] .stepHead span{color:#ffb9c0;background:#5b2b33}
+html[data-theme=dark] :is(#journal .stepHead button,#journal .jump,#journal .reply){color:#aec4f3}
+html[data-theme=dark] :is(#journal p,#journal blockquote){color:#cfd8e8}
+html[data-theme=dark] :is(#journal blockquote,#journal .memo){background:#2b3956;border-color:#7f9ff5}
+html[data-theme=dark] #journal small.drift{color:#ffb38f}
+html[data-theme=dark] .protect{background:#1b413c;color:#a9e6dc}

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Chalkpath</title><script src="settings.js"></script><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="library.css"><link rel="stylesheet" href="diagrams.css"><link rel="stylesheet" href="connect.css"><link rel="stylesheet" href="walk.css"><link rel="stylesheet" href="settings.css"></head>
+<body>
+<nav id="strip" aria-label="Drawings">
+ <button id="foldTabs" aria-label="Collapse tabs" title="Collapse tabs" aria-controls="tabRail" aria-expanded="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M9 4v16M5.5 8h.4M5.5 12h.4M5.5 16h.4"/></svg></button>
+ <button id="browse" title="Open drawings · ⌘O" aria-label="Open drawings"><svg viewBox="0 0 24 24"><path d="M3 4h7l2 3h9v12H3zM3 10h18"/></svg><span>Drawings</span></button>
+ <button id="create" title="New drawing · ⌘N" aria-label="New drawing"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+ <div class="barRule"></div>
+ <button id="tabTitle" title="Tab color" aria-haspopup="dialog"><span class="name"></span></button>
+ <div class="spacer"></div>
+ <button id="startWalk" title="Follow a design" aria-label="Follow a design" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M6 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6 5h10a3.5 3.5 0 0 1 0 7H9a3.5 3.5 0 0 0 0 7h12m-3-3 3 3-3 3"/></svg><span>Follow</span></button>
+ <button id="connect" title="Connect a chat" aria-label="Connect a chat" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 14.5l5-5M7 10l-2.5 2.5a5 5 0 0 0 7 7L14 17m3-3 2.5-2.5a5 5 0 0 0-7-7L10 7"/></svg><span>Connect</span></button>
+ <button id="drawingType" aria-haspopup="dialog" title="Change drawing type"><span>Drawing type</span></button>
+ <button id="shapeBook" title="Shape guide · G" aria-label="Shape guide"><svg viewBox="0 0 24 24"><path d="M7 2 12 10H2ZM3 14h8v8H3z"/><circle cx="18" cy="17.7" r="4.3"/></svg><span>Guide</span></button>
+ <button id="replayInk" title="Replay drawing · Y" aria-label="Replay drawing"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6M10 9l5 3-5 3z"/></svg></button>
+ <div class="barRule"></div>
+ <span id="saved" role="status"></span>
+ <button id="save" title="Save drawing · ⌘S" aria-label="Save drawing"><svg viewBox="0 0 24 24"><path d="M5 3h12l4 4v12q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM8 3v6h8V3M7 21v-8h10v8"/></svg><span>Save</span></button>
+ <button id="more" title="Drawing options" aria-label="Drawing options" aria-expanded="false"><svg viewBox="0 0 24 24"><path stroke-width="3.4" d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+</nav>
+<nav id="tabRail" aria-label="Drawing sidebar">
+ <div id="tabHeading">Open tabs <span id="tabCount"></span></div>
+ <div id="tabs" role="tablist" aria-label="Open drawings" aria-orientation="vertical"></div>
+ <button id="chooseTint" aria-haspopup="dialog" title="Tab color" aria-label="Tab color"><svg viewBox="0 0 24 24"><path d="M13 21a9 9 0 1 1 8-10c0 5-6 1-7.5 4S17 20 13 21Z"/><circle cx="7.4" cy="12" r=".8"/><circle cx="10" cy="7.6" r=".8"/><circle cx="15.6" cy="8.3" r=".8"/></svg><span>Tab color</span></button>
+</nav>
+<dialog id="tabPicker" aria-labelledby="pickerHeading" aria-describedby="pickerName">
+ <header><strong id="pickerHeading">Tab color</strong><button id="closePicker" aria-label="Close color picker">×</button></header>
+ <div id="pickerName"></div>
+ <div id="tabSwatches" role="group" aria-label="Colors"></div>
+ <button id="autoTint"></button>
+</dialog>
+<div id="options" hidden>
+ <button data-action="color">Tab color…</button>
+ <button data-action="rename">Rename…</button>
+ <button data-action="copy">Save a copy…<kbd>⇧⌘S</kbd></button>
+ <button data-action="export">Export PNG…<kbd>⇧⌘E</kbd></button>
+ <hr>
+ <button data-action="close">Close tab<kbd>⌘W</kbd></button>
+ <button class="danger" data-action="delete">Delete drawing…</button>
+</div>
+<dialog id="walkChooser" aria-labelledby="walkTitle">
+ <header><h2 id="walkTitle">Follow a design</h2><button id="cancelWalk" aria-label="Cancel">×</button></header>
+ <div id="sourcePick"><button id="study">Example</button><button id="agentWalk">Live agent</button><button id="pastWalk">Decision log</button></div>
+ <section id="walkIntro"><canvas id="route" width="1500" height="270" aria-hidden="true"></canvas><div><strong id="walkQuestion"></strong><p id="walkHelp"></p></div></section>
+ <div id="pickHead"><strong id="pickTitle">Choose your diagrams</strong><label id="addLabel"><select id="moreKind" aria-label="New diagram type"></select><button id="addKind">＋ Add</button></label></div>
+ <div id="walkChoices"></div>
+ <label id="includeLabel"><input type="checkbox" id="includeSource"><span id="includeText"></span></label>
+ <p id="walkConsent"></p>
+ <footer><span id="walkCount"></span><button id="beginWalk">Start walkthrough</button></footer>
+</dialog>
+<aside id="journal" hidden aria-label="Design decisions">
+ <header><div class="runline"><i></i><strong id="walkStatus" role="status"></strong><button id="endWalk" title="Close and stop following">Done</button></div>
+ <div id="viewChips"></div>
+ <div id="runControls"><button id="pauseWalk">Pause</button><button id="nextWalk">Next →</button><button id="walkSpeed">1×</button><span id="stepIndex"></span></div>
+ <div id="runBar"><div></div></div></header>
+ <section id="timeline" aria-label="Decision log"></section>
+ <footer><div id="discussing"></div><form id="notes"><input id="noteText" placeholder="Add a note to this step…" aria-label="Add a design note" maxlength="900" autocomplete="off"><button id="addNote" aria-label="Add note">↑</button></form>
+ <div id="evidence"><button id="sourceWalk">Open document</button><button id="exportWalk">Export with notes ↗</button></div></footer>
+</aside>
+<dialog id="sharePassage">
+<h2>Share one passage</h2><p>This replaces the current excerpt for local clients. Previously shared text may remain in your chat.</p>
+<select id="passageChoice" aria-label="Choose a passage"></select><blockquote id="passagePreview"></blockquote>
+<form method="dialog"><button>Cancel</button><button type="button" id="applyPassage">Apply</button></form></dialog>
+<dialog id="connection" aria-labelledby="connectTitle">
+ <header><h2 id="connectTitle">Connect a chat</h2><button id="leaveConnect" aria-label="Cancel">×</button></header>
+ <p class="intro">Give a local MCP client access to this drawing. Switching tabs or quitting Chalkpath ends sharing.</p>
+ <div class="connectRow"><label for="client">1 &nbsp; Set up your client</label><select id="client">
+  <option value="codex">Codex</option><option value="claude">Claude Code</option><option value="grok">Grok Build</option>
+  <option value="agy">Google Antigravity</option><option value="gemini">Gemini CLI</option><option value="json">Other MCP client</option>
+ </select></div>
+ <p id="setupHelp"></p>
+ <div id="setupBox"><code id="setupText" tabindex="0"></code><button id="copySetup" aria-live="polite">Copy</button></div>
+ <div class="connectRow"><strong>2 &nbsp; Share this tab</strong><span id="sharingName" dir="auto"></span></div>
+ <div id="access" role="group" aria-label="Chat access">
+  <button data-access="off">Off</button><button data-access="view">View only</button><button data-access="draw">View &amp; draw</button>
+ </div>
+ <p id="scopeHint"></p>
+ <label id="shareChoice"><input id="shareExcerpt" type="checkbox"><span id="shareDescription"></span></label>
+ <p class="privacy">Access applies to all local Chalkpath MCP clients. A chat may send shared content to its model.</p>
+ <footer><span id="activity" role="status"></span><button id="applyAccess">Done</button></footer>
+</dialog>
+<dialog id="shelf" aria-labelledby="shelfTitle">
+ <header><h2 id="shelfTitle">Drawings</h2><button id="make">+ New drawing</button><button id="dismiss" title="Back to drawing" aria-label="Back to drawing">×</button></header>
+ <div class="shelfBar"><button id="recent" aria-pressed="true">All drawings</button><button id="bin" aria-pressed="false">Trash</button><input id="search" type="search" placeholder="Search drawings" aria-label="Search drawings"></div>
+ <div id="cards"></div>
+</dialog>
+<dialog id="naming" aria-labelledby="nameTitle">
+ <h2 id="nameTitle">Rename drawing</h2>
+ <form id="names">
+  <input id="fileName" type="text" maxlength="96" aria-label="Drawing name" autocomplete="off" spellcheck="false" required>
+  <small id="nameError" role="alert"></small>
+  <button type="button" id="cancelName">Cancel</button><button id="confirmName">Save</button>
+ </form>
+</dialog>
+<dialog id="deleting" aria-labelledby="deleteTitle">
+ <h2 id="deleteTitle">Move drawing to Trash?</h2>
+ <p><strong id="targetName"></strong> will close. You can restore it with its document links and notes from Drawings → Trash.</p>
+ <form id="deleteForm"><button type="button" id="cancelDelete" autofocus>Cancel</button><button id="confirmDelete">Move to Trash</button></form>
+</dialog>
+<div id="notice" role="status" hidden></div>
+
+<div id="desk">
+<canvas id="paper" aria-label="Shared whiteboard" tabindex="0"></canvas>
+<div class="dock" role="toolbar" id="history" aria-label="History"></div>
+<div class="dock" role="toolbar" id="tools" aria-label="Drawing tools"></div>
+<div class="dock" role="toolbar" id="actions" aria-label="Board options"></div>
+<div class="dock" role="toolbar" id="ink" aria-label="Ink colors and thickness"></div>
+<div class="dock" role="toolbar" id="navigation" aria-label="Board view"></div>
+<textarea id="label" aria-label="Edit label" rows="1" spellcheck="false" hidden></textarea>
+</div>
+<div id="tip" hidden></div>
+<div id="placement" hidden role="status"></div>
+<dialog id="chooser" aria-labelledby="chooseTitle" aria-describedby="chooseHelp">
+ <header><h2 id="chooseTitle">What are you drawing?</h2><button id="dismissType" aria-label="Cancel" title="Cancel · Esc" autofocus><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></header>
+ <p id="chooseHelp"></p>
+ <div id="typeCards"></div>
+</dialog>
+<dialog id="diagramGuide" aria-labelledby="diagramHeading">
+ <header><h2 id="diagramHeading">Shape guide</h2><button id="closeGuide" aria-label="Close shape guide" title="Close · Esc" autofocus><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></header>
+ <nav id="genres" aria-label="Diagram type"></nav>
+ <div id="lesson">
+  <div class="sketch"><canvas id="sample" width="1800" height="520" role="img"></canvas>
+   <div class="film"><button id="samplePlay" aria-label="Pause"></button><input id="seek" type="range" value="0" min="0" max="1000" aria-label="Drawing progress"><button id="pace" title="Change drawing speed">1×</button></div>
+  </div>
+  <p id="advice"></p>
+  <div id="stencil"></div>
+ </div>
+ <footer><span>Choose a shape, then click or drag on the board.</span><button id="tryExample"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Example in new tab</button></footer>
+</dialog>
+<dialog id="guide">
+<h2>At the board</h2>
+<p>Choose the drawing type in the top bar to switch tools. Hover over a shape for a tip. G opens the matching shape guide. Y replays your drawing. Esc finishes the animation.</p><p>Press B for a box at your pointer, V to select and T to write. Drag the handles to resize. C cleans up the selected sketch or the most recent stroke. Shift–C tidies all strokes. Undo restores your sketch.</p><p>R opens the document. Use the arrow keys to step through it together. Read along highlights words at reading pace.</p><p>Draw freely with the pen. Hold Shift to draw a straight line. Drag a box, then double-click it to write inside.</p>
+<p>Use Select to move anything. Double-click a stroke of text to edit it. Press Enter to finish a label, Shift–Enter for a new line, or Esc to cancel.</p>
+<p>Hold Space and drag to move the paper. Scroll to pan or use ⌘ and scroll to zoom. Press F to fit the drawing.</p>
+<p>⌘Z undoes the last change from either of us. Shift–⌘Z puts it back. Each drawing saves on this Mac. Use ⌘N for a new tab, ⌘S to name and save, ⌘O for all drawings and ⇧⌘E for PNG. Double-click a tab to rename it. Click its icon to choose a color. Drag tabs up or down to reorder them. ⌘W closes the tab. ⌘, opens Settings. Deleted drawings stay in Trash.</p>
+<form method="dialog"><button>Got it</button></form></dialog>
+<dialog id="eraseAll"><h2>Clear the board?</h2><p>You can undo this with ⌘Z.</p><form method="dialog"><button value="no" autofocus>Cancel</button><button value="yes">Clear board</button></form></dialog>
+<aside id="reader" hidden aria-label="Requirements review">
+ <header><div class="flex"><small id="bookLabel"></small><button id="closeBook" title="Close reader">×</button></div>
+ <strong id="bookTitle"></strong>
+ <select id="sections" aria-label="Jump to a section"></select>
+ <div class="flex readBar"><button id="prior" title="Previous passage">↑</button><button id="next" title="Next passage">↓</button>
+ <span id="position"></span><button id="follow">▶ Read along</button></div></header>
+ <main id="prose" tabindex="0"></main>
+ <footer>
+ <div id="verdicts" class="flex"></div>
+ <textarea rows="2" id="proof" placeholder="Evidence, open question or reason…" aria-label="Evidence or reason"></textarea>
+ <div id="prompt" role="status"></div>
+ <div class="flex linkRow"><button id="attach">Link selection</button><button id="locate">Find on board</button></div>
+ <div id="linked"></div>
+ <div id="object" hidden><label id="origin" for="decision"></label><select id="decision"><option value="open">Open question</option><option value="inferred">Assumption</option><option value="accepted">Accepted design</option></select></div>
+ <button id="handoff">Export engineering handoff ↗</button>
+ </footer>
+</aside>
+<script src="handoff.js"></script>
+<script src="book.js"></script><script src="reader.js"></script><script src="letter.js"></script><script src="library.js"></script><script src="motion.js"></script><script src="diagrams.js"></script><script src="connect.js"></script><script src="tour.js"></script><script src="walk.js"></script><script src="surface.js"></script></body></html>

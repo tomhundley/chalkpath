@@ -1,0 +1,139 @@
+#strip #shapeBook{font-weight:580}
+#strip #replayInk{width:34px;padding:0}
+#diagramGuide{padding:24px 28px 20px;width:min(944px,95vw);max-height:94vh;overflow:auto;overscroll-behavior:contain;background:#fff;color:#1b2b48;--edge:#dfe6f2;--accent:#2853ce;--text:#1f314e;--hover:#f1f5fe;scrollbar-width:thin}
+#diagramGuide::backdrop{background:#15244a33;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#diagramGuide header,#diagramGuide footer,#genres,.film{display:flex;align-items:center;gap:10px}
+#diagramGuide h2{font-weight:680;font-size:25px;letter-spacing:-.9px}
+#diagramGuide header,#diagramGuide footer{justify-content:space-between}
+#diagramGuide button{display:flex;align-items:center;justify-content:center;font-size:15px;gap:8px;border-radius:10px;height:36px;padding:0 14px;color:#475976;background:transparent;white-space:nowrap}
+#diagramGuide button:hover{background:var(--hover);color:var(--accent)}
+#diagramGuide #closeGuide{padding:0;width:36px}
+#diagramGuide #closeGuide svg{width:21px}
+#genres{gap:4px;margin:14px 0 16px;overflow-x:auto}
+#genres button[aria-pressed=true]{background:#e9efff;color:#244cc1;font-weight:620}
+.sketch{border:1px solid #dce5f2;border-radius:16px;background:radial-gradient(circle,#6683b62a .9px,transparent 1px) 0 0 / 18px 18px,#fbfcff;overflow:hidden}
+#sample{width:100%;display:block;aspect-ratio:900/260}
+.film{gap:10px;padding:0 14px 6px}
+#diagramGuide .film button{font-variant-numeric:tabular-nums;width:42px;padding:0;color:var(--accent);font-weight:650}
+#samplePlay svg{width:20px;stroke-width:2.2}
+#seek{-webkit-appearance:none;appearance:none;flex:1;height:24px;cursor:pointer;margin:0;border:0;background:linear-gradient(to right,#4367d7 var(--progress),#dee6f5 var(--progress)) center/100% 4px no-repeat;border-radius:6px}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;background:#345ae0;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #345ae055}
+#advice{font-weight:520;font-size:16px;line-height:1.45;margin:17px 1px 12px;text-wrap:pretty}
+#stencil{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px}
+#diagramGuide #stencil button{height:auto;min-height:60px;text-align:left;justify-content:flex-start;white-space:normal;padding:8px 10px;gap:13px;line-height:1.3}
+#stencil button svg:first-child{height:27px;width:27px;color:#345ace;flex:none;stroke-width:1.55}
+#stencil button svg:last-child{margin-left:auto;flex:none;width:17px;color:#899bb8}
+#stencil strong,#stencil small{display:block}
+#stencil strong{font-weight:620;color:#1e304e}
+#stencil small{color:#586a86;font-size:14px;margin-top:2px}
+#diagramGuide footer{padding-top:15px;margin-top:13px;border-top:1px solid var(--edge);font-size:14px;color:#596a85}
+#diagramGuide #tryExample{background:#3057d3;color:white;font-weight:570;height:40px}
+#diagramGuide #tryExample:hover{background:#2046bd}
+#tryExample svg{width:19px}
+#placement{position:fixed;bottom:calc(var(--gap) + 83px);left:calc((100% - var(--side,0px))/2);transform:translateX(-50%);background:#203556;color:white;font-size:14px;white-space:pre;padding:9px 15px;pointer-events:none;border-radius:12px}
+@media(min-width:1700px){
+ #diagramGuide{width:min(1110px,94vw);padding:32px 36px}
+ #diagramGuide h2{font-size:30px}
+ #diagramGuide button,#diagramGuide footer{font-size:18px}
+ #genres{margin:19px 0 22px}
+ #genres button{height:44px}
+ #advice{font-size:19px;margin:23px 0 14px}
+ #stencil small{font-size:16px}
+ #diagramGuide #stencil button{min-height:75px}
+ #diagramGuide #tryExample{height:47px}
+}
+@media(max-height:805px){#diagramGuide{padding:14px 21px}#genres{margin:6px 0 10px}#diagramGuide #stencil button{padding:4px 7px;min-height:50px}#diagramGuide footer{margin-top:9px;padding-top:10px}#advice{margin:10px 0 6px}}
+@media(max-width:740px){#diagramGuide{padding:15px}#diagramGuide #genres button{font-size:14px;padding:0 9px}#diagramGuide footer{flex-wrap:wrap}#stencil{gap:4px}#stencil button svg:last-child{display:none}#stencil small{font-size:13px}}
+@media(max-width:500px){#stencil{grid-template-columns:1fr}}
+@keyframes glassIn{from{opacity:0;transform:translateY(12px) scale(.975)}to{opacity:1;transform:none}}
+@keyframes fadeGlass{from{opacity:0}to{opacity:1}}
+@keyframes toolDown{from{transform:translateY(-2px) scale(1.11)}to{transform:translateY(0) scale(1)}}
+@keyframes shelfOpen{from{opacity:.1;translate:0 8px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:no-preference){
+ dialog[open],#options:not([hidden]){animation:glassIn .23s cubic-bezier(.18,.85,.28,1)}
+ dialog[open]::backdrop{animation:fadeGlass .2s ease-out}
+ #notice:not([hidden]),#placement:not([hidden]){animation:shelfOpen .18s ease-out}
+ .dock button, #strip button,#diagramGuide button{transition:transform .15s ease-out,color .14s,background-color .16s,box-shadow .18s}
+ #tools button[aria-pressed=true] svg{animation:toolDown .21s ease-out}
+ #tools button:hover svg,#stencil button:hover svg:first-child{transform:translateY(-1px) scale(1.07)}
+ #stencil svg,#tools svg{transition:transform .18s ease-out,color .18s}
+ #stencil button:hover svg:last-child{color:var(--accent);transform:scale(1.2)}
+ #prose article{transition:background-color .2s,box-shadow .18s,color .18s}
+ #prose .present{transition:background-color .12s}
+ #reader{transform:translateX(0);opacity:1;transition:transform .3s cubic-bezier(.18,.85,.25,1),opacity .22s,visibility 0s}
+ body #reader[hidden]{display:grid!important;visibility:hidden;pointer-events:none;width:clamp(390px,32vw,620px);transform:translateX(100%);opacity:.2;transition:transform .24s cubic-bezier(.4,0,.6,1),opacity .21s,visibility 0s .24s}
+ @media(max-width:765px){body #reader[hidden]{width:100vw}}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+#diagramGuide #stencil .writing{background:color-mix(in srgb,var(--nib) 7%,white);box-shadow:inset 3px 0 var(--nib)}
+#stencil .writing strong,#stencil .writing svg:first-child{color:var(--nib)}
+@media(min-width:741px){#stencil{grid-template-rows:repeat(3,minmax(60px,auto))}}
+@media(min-width:1700px){#stencil{grid-template-rows:repeat(3,minmax(75px,auto))}}
+@media(min-width:741px) and (max-height:805px){#stencil{grid-template-rows:repeat(3,minmax(50px,auto))}}
+
+/* Drawing type chooser and the matching set of named tools. */
+#strip #drawingType{gap:6px;color:var(--accent);font-weight:580}
+#drawingType svg:last-child{width:15px;stroke-width:2}
+#chooser{width:min(758px,94vw);padding:27px 30px 29px;max-height:95vh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;--tint:#f7f9ff;--grid:#6484c22b}
+#chooser::backdrop{background:#16284638;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#chooser header{display:flex;justify-content:space-between;align-items:center}
+#chooser h2{font-size:clamp(22px,2.1vw,30px);font-weight:680;letter-spacing:-1px}
+#chooser #dismissType{background:transparent;color:var(--soft);padding:0;width:35px;height:35px}
+#chooser #dismissType:hover{background:var(--hover);color:var(--text)}
+#chooseHelp{font-size:16px;color:var(--soft);margin:4px 0 19px;text-wrap:pretty}
+#typeCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#typeCards button{position:relative;text-align:left;height:auto;display:block;width:100%;padding:0 0 15px;overflow:hidden;border-radius:15px;color:var(--text);border:1px solid var(--edge);background:var(--paper);font-size:17px}
+#typeCards button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#typeCards button:hover,#typeCards button:focus-visible{border-color:#7695ec;box-shadow:0 5px 15px #2950ae14}
+#typeCards button:hover strong,#typeCards button:focus-visible strong{color:var(--accent)}
+#typeCards canvas{display:block;width:100%;height:115px;padding:11px 19px;object-fit:contain;background:radial-gradient(circle,var(--grid) .85px,transparent 1px) 0 0 / 15px 15px,var(--tint);border-bottom:1px solid var(--edge);margin:0 0 12px}
+#typeCards span{display:block;padding:0 17px}
+#typeCards strong{font-weight:640;letter-spacing:-.35px}
+#typeCards small{display:block;font-weight:430;color:var(--soft);margin-top:4px;font-size:14px;line-height:1.3}
+#typeCards kbd{position:absolute;right:13px;bottom:38px;font:540 12px/19px system-ui;color:var(--soft);width:21px;text-align:center;border-radius:6px;border:1px solid var(--edge)}
+#typeCards button[aria-pressed=true] kbd{color:transparent;background:var(--accent);border-color:transparent}
+#typeCards button[aria-pressed=true] kbd::after{content:'✓';color:var(--paper);position:absolute;inset:0}
+#typeTools{display:none}
+#tools.tailored>:is(#box,#ellipse,#diamond,#arrow,#line,#text){display:none}
+#tools.tailored #typeTools{display:flex;gap:1px}
+#typeTools button{font-size:12px;white-space:nowrap;display:flex;flex-direction:column;justify-content:center;gap:4px;width:auto;min-width:58px;height:52px;padding:2px 9px;line-height:1.2}
+#typeTools button svg{color:var(--accent);width:23px;height:23px}
+#typeTools button[aria-pressed=true]{font-weight:620}
+#tip{z-index:12;max-width:94vw;white-space:normal;text-align:center}
+#placement{max-width:calc(100% - var(--side) - 12px);white-space:normal;text-align:center}
+@media(min-width:1600px){
+ #chooser{width:850px;padding:32px 35px}
+ #typeCards canvas{height:130px}
+ #typeCards button{font-size:20px}
+ #typeCards small,#chooseHelp{font-size:17px}
+ #typeCards kbd{bottom:43px}
+ #typeTools button{font-size:14px;height:57px;min-width:67px}
+ #typeTools button svg{width:26px;height:26px}
+}
+@media(max-width:757px){
+ #strip #drawingType{padding:0 4px;gap:1px}
+ #typeCards kbd{display:none}
+ #typeCards button[aria-pressed=true] kbd{display:block;bottom:auto;top:6px;right:6px}
+ #typeCards small{font-size:13px}
+ #typeCards span{padding:0 11px}
+}
+@media(max-height:690px),(max-width:650px){
+ #chooser{padding:15px 18px}
+ #chooseHelp{margin:1px 0 10px;font-size:14px}
+ #typeCards{gap:8px}
+ #typeCards button{font-size:16px;padding-bottom:10px}
+ #typeCards canvas{margin-bottom:7px;padding:4px 9px;height:clamp(48px,15vh,90px)}
+ #typeCards small{margin-top:1px;font-size:13px}
+ #typeCards kbd{bottom:29px}
+}
+@media(max-height:485px){
+ #typeCards canvas{height:47px}
+ #typeCards button{padding-bottom:7px}
+ #typeCards kbd{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ #typeCards button{transition:transform .16s ease,border-color .16s,box-shadow .2s}
+ #typeCards button:hover{transform:translateY(-2px)}
+ #typeCards button:active{transform:scale(.988)}
+}
+
