@@ -48,7 +48,7 @@ rules for holding a book. Nine steps across four diagrams show where two systems
 
 | | |
 |---|---|
-| **Six kinds of drawing** | Flowchart, architecture, sequence, data model, security and freehand. The first five each have a shape guide with a worked example. Freehand does not. |
+| **Six kinds of drawing** | Flowchart, architecture, sequence, data model, security and freehand. The first five each have a shape guide in the app with a worked example. Freehand has a [written example](docs/GUIDE.md#freehand-example-a-fork-by-a-stream) in the user guide instead. |
 | **Hand-drawn, tidy when you want** | A marker writes out shapes and lettering. Clean up one sketch or all of them, and undo it if you liked the rough one. |
 | **Draw with a chat** | Works with Claude Code, Codex, Gemini CLI and other local MCP clients. Sharing is off until you turn it on. Share one tab, view only or view and draw, or start a live walkthrough, which shares all of its new tabs. |
 | **Follow a design** | A chat adds one documented step at a time: what, why, the security effect, and whether it rests on a requirement, code or an assumption. |

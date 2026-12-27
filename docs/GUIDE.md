@@ -30,12 +30,29 @@ Closing a tab does not delete the drawing.
 
 Press **G** for a worked example of each kind of diagram. The marker draws it while the key lights up what each shape means. Pause it, drag the
 slider, or click a shape to place one on your board. **Example in new tab** gives you a copy to edit.
+Freehand has no page there. Try [the written example](#freehand-example-a-fork-by-a-stream) below.
 
 ![The shape guide, showing a flowchart being drawn above a key to its shapes](images/guide.png)
 
 Press **Y** to watch your own drawing being drawn again. It changes nothing. Press Y or Escape to stop.
 
 If **Reduce Motion** is on in macOS, Chalkpath skips these animations.
+
+### Freehand example: a fork by a stream
+
+Use Freehand when a rough picture says enough and you need no special shapes. This one compares two paths from a trail to a stream.
+The finished sketch has four strokes. Let go at the end of each one, because ⌘Z takes back one stroke at a time.
+
+1. Close the shape guide if it's open. If you see **Switch tools for this tab**, press Escape. Press ⌘N unless you already see **Start with a
+   blank board and the right shapes.** Choose **Freehand**, then press **P** for the pen.
+2. **The stream.** Draw one wavy line from left to right, near the top of the board.
+3. **The trail.** Draw up from the bottom and stop halfway to the stream. This is the fork.
+4. **The left path.** Start at the fork, draw up and to the left, and stop at the stream.
+5. **The right path.** Start at the fork again and draw up and to the right. This time, run past the stream on purpose.
+6. Press ⌘Z once. Only the right path disappears. The stream, the trail and the left path stay.
+7. Draw the right path again from the fork. Stop at the stream, as the left path does.
+8. Choose **Export PNG…** from the File menu or press ⇧⌘E. Pick where to save the picture, then open it. It should show the stream above a
+   trail that forks in two. Both paths end at the stream, neither crosses it, and the stroke you undid is not there.
 
 ## Reading a document
 
