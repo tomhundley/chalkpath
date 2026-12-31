@@ -270,10 +270,20 @@ window.library=(()=>{
  function taken(name,except){
   return store.drawings.some(d=>!d.deleted&&d!==except&&d.name.toLocaleLowerCase()===name.toLocaleLowerCase())
  }
+ // The name field counts UTF-16 units. Only cut between whole characters.
+ function namePrefix(text,limit){
+  if(text.length<=limit)return text
+  let end=0
+  for(const {index,segment} of new Intl.Segmenter().segment(text)){
+   if(index+segment.length>limit)break
+   end=index+segment.length
+  }
+  return text.slice(0,end)||'Untitled'
+ }
  function unique(base){
-  base=base.slice(0,96)
+  base=namePrefix(base,96)
   let test=base,i=2
-  while(taken(test)){const suffix=' '+i++;test=base.slice(0,96-suffix.length)+suffix}
+  while(taken(test)){const suffix=' '+i++;test=namePrefix(base,96-suffix.length)+suffix}
   return test
  }
  function create(name,source,kind){
@@ -301,7 +311,7 @@ window.library=(()=>{
   $('confirmName').textContent=action==='rename'?'Rename':'Save'
   $('nameError').textContent=''
   const input=$('fileName')
-  input.value=action==='copy'?unique(d.name.slice(0,91)+' copy'):d.name
+  input.value=action==='copy'?unique(namePrefix(d.name,91)+' copy'):d.name
   $('naming').showModal();input.focus();input.select()
  }
  function finishName(e){
@@ -462,7 +472,7 @@ window.library=(()=>{
    const doc=data||blank()
    if(!validDoc(doc))throw Error('Invalid canvas')
    const first=doc.items.find(o=>o.text?.trim())
-   const d=record(first?.text.trim().replace(/\s+/g,' ').slice(0,96)||'Untitled',doc,!first)
+   const d=record(first?namePrefix(first.text.trim().replace(/\s+/g,' '),96):'Untitled',doc,!first)
    if(data&&doc.passage!=null){
     doc.readerOpen=true
     d.selection=doc.items.find(o=>o.links?.some(k=>k.startsWith('P'+String(doc.passage+1).padStart(3,'0')+'-')))?.id
