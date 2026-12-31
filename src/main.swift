@@ -134,11 +134,33 @@ final class Studio: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptM
         for (i,name) in ["Cut","Copy","Paste","Select All"].enumerated() {
             e.addItem(withTitle:name,action:NSSelectorFromString(["cut:","copy:","paste:","selectAll:"][i]),keyEquivalent:["x","c","v","a"][i])
         }
+        // The page owns the choice and saves it, so the menu, Settings and the top bar always agree.
+        let v=section("View")
+        for (title,theme) in [("System Appearance","system"),("Light","light"),("Dark","dark")] {
+            let item=v.addItem(withTitle:title,action:#selector(chooseTheme(_:)),keyEquivalent:"")
+            item.target=self;item.representedObject=theme
+        }
+        v.addItem(NSMenuItem.separator())
+        v.addItem(withTitle:"Keep the Board White in Dark",action:#selector(toggleWhiteBoard(_:)),keyEquivalent:"").target=self
         app.mainMenu=main
     }
     @objc func fileAction(_ sender:NSMenuItem){
         guard ready,let command=sender.representedObject as? String else{return}
         view.evaluateJavaScript("library.command('\(command)')")
+    }
+    @objc func chooseTheme(_ sender:NSMenuItem){
+        guard ready,let theme=sender.representedObject as? String,Settings.themes.contains(theme) else{return}
+        view.evaluateJavaScript("prefs.set({theme:'\(theme)'})")
+    }
+    @objc func toggleWhiteBoard(_ sender:NSMenuItem){
+        guard ready else{return}
+        view.evaluateJavaScript("prefs.set({whiteBoard:!prefs.get().whiteBoard})")
+    }
+    // Runs each time the menu opens, so the check marks show what is saved.
+    func validateMenuItem(_ item:NSMenuItem)->Bool {
+        if item.action == #selector(chooseTheme(_:)) {item.state=item.representedObject as? String == Settings.theme ? .on : .off}
+        if item.action == #selector(toggleWhiteBoard(_:)) {item.state=Settings.whiteBoard ? .on : .off}
+        return true
     }
     @objc func openSettings(_ sender:NSMenuItem){
         guard ready else{return}
@@ -315,6 +337,15 @@ extension Studio {
             let index=sub.indexOfItem(withTitle:"Settings…")
             guard index>=0 else{return ["error":"No Settings item"]}
             sub.performActionForItem(at:index)
+        case "view":
+            guard let sub=app.mainMenu?.items.first(where:{$0.submenu?.title=="View"})?.submenu else{return ["error":"No View menu"]}
+            if let title=msg["value"] as? String {
+                let index=sub.indexOfItem(withTitle:title)
+                guard index>=0 else{return ["error":"No View item"]}
+                sub.performActionForItem(at:index)
+            }
+            sub.update()
+            return ["checked":sub.items.filter{$0.state == .on}.map{$0.title}]
         case "quit":
             DispatchQueue.main.asyncAfter(deadline:.now()+0.5){app.terminate(nil)}
         case "state":break

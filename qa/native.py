@@ -85,6 +85,15 @@ def first():
  picture('settings');p=send('page',close=True);assert not p['settings'],p
  send('menu');time.sleep(.4);assert send('page')['settings'];send('page',close=True)
  print('PASS Settings opens once from Command-comma and from the app menu')
+ # The View menu makes the same choice, and its check marks follow what is saved.
+ choose('system',False)
+ for title,theme,look in [('Dark','dark',DARK),('Light','light',LIGHT),('System Appearance','system',mac)]:
+  send('view',value=title);expect(theme,False,look)
+  assert send('view')['checked']==[title],(title,send('view'))
+ send('view',value='Dark');send('view',value='Keep the Board White in Dark');expect('dark',True,DARK)
+ assert send('view')['checked']==['Dark','Keep the Board White in Dark'],send('view')
+ send('view',value='Keep the Board White in Dark');expect('dark',False,DARK)
+ print('PASS View menu changes the theme and shows the saved choice')
  # Choose the opposite of macOS, so falling back to System cannot look like a pass.
  global kept
  kept=('light',False,LIGHT) if mac==DARK else ('dark',True,DARK)

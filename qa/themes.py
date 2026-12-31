@@ -1,12 +1,12 @@
 """Themes and settings, in a separate library. Never touches the open Mac app or its drawings.
-Usage: python3 qa/themes.py [logic|light|dark|white|sizes]... [screens]   No part named runs them all."""
+Usage: python3 qa/themes.py [logic|light|dark|white|exports|sizes]... [screens]   No part named runs them all."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from browser import launch,SHELF
 import re,sys
 app=Path(__file__).resolve().parent/'Chalkpath.app/Contents/Resources/index.html'
 screens='screens' in sys.argv
-parts=[a for a in sys.argv[1:] if a!='screens'] or ['logic','light','dark','white','sizes']
+parts=[a for a in sys.argv[1:] if a!='screens'] or ['logic','light','dark','white','exports','sizes']
 MOCK="""window.savedSettings=JSON.parse(shelf.getItem('prefs')||'null')||undefined
 window.webkit={messageHandlers:{studio:{postMessage(m){
  if(m.op==='ready')setTimeout(()=>surface.start(JSON.parse(shelf.getItem('doc'))),1)
@@ -210,6 +210,27 @@ with sync_playwright() as pw:
   print('text under 4.5:1 in',name,'·',sum(map(len,found.values())))
   for k,v in found.items():
    for line in v:print('  ',k,line)
+
+ # Exported pages follow the reader's own setting on screen and stay light on paper.
+ def exports():
+  p=page();js=p.evaluate;p.click('#typeCards [data-kind=flow]')
+  js('i=>surface.request({op:"draw",items:i})',ITEMS)
+  pages={'review':js('reader.handoff()')}
+  p.click('#startWalk');p.click('#beginWalk');p.wait_for_timeout(560);p.click('#pauseWalk')
+  while js("$('timeline').querySelectorAll('article').length")<7:p.click('#nextWalk')
+  pages['walkthrough']=js('reader.handoff()');assert not p.errors,p.errors
+  for name,html in pages.items():
+   for scheme,media,want in [('light','screen','light'),('dark','screen','dark'),('dark','print','light')]:
+    q=b.new_context(viewport=dict(width=1200,height=900)).new_page()
+    q.emulate_media(color_scheme=scheme,media=media);q.set_content(html)
+    q.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)")
+    back=q.evaluate('getComputedStyle(document.body).backgroundColor')
+    assert back==('rgb(21, 26, 36)' if want=='dark' else 'rgba(0, 0, 0, 0)'),(name,scheme,media,back)
+    faint=q.evaluate(CONTRAST,'body');assert not faint,(name,scheme,media,faint)
+    if screens:q.screenshot(path=f'qa/theme-export-{name}-{scheme}-{media}.png')
+    q.context.close()
+  print('PASS exported pages in light, in dark and on paper')
+ if 'exports' in parts:exports()
 
  # Small windows: nothing off screen, nothing cut.
  q=page(1440,900);q.click('#typeCards [data-kind=flow]')

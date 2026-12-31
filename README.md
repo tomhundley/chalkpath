@@ -2,7 +2,10 @@
 <h1 align="center">Chalkpath</h1>
 <p align="center">A Mac whiteboard that you and your AI chat draw on together.<br>Draw the decision before you build it.</p>
 
-![Chalkpath showing the example walkthrough, with a diagram on the left and its decision log on the right](docs/images/walkthrough.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/walkthrough-dark.png">
+  <img src="docs/images/walkthrough.png" alt="Chalkpath showing the example walkthrough, with a diagram on the left and its decision log on the right">
+</picture>
 
 Code review tells you whether the code does what you meant. It rarely tells you that you meant the wrong thing. A drawing
 does. Put two paths side by side, the one you want and one that should be refused, and the gap between them is hard to miss.
@@ -56,7 +59,10 @@ rules for holding a book. Nine steps across four diagrams show where two systems
 | **Hand it over** | Export a PNG, or one HTML file with the diagrams, decisions, sources, notes and open questions. |
 | **Tabs, trash and themes** | Many drawings open at once, 100 steps of undo in each, nothing deleted for good by accident, light and dark. |
 
-![In a dark checkout flowchart, “Paid?” branches to “Send receipt” for yes and “Try another card” for no. A handwritten note asks, “What if they close the page here?”](docs/images/dark.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/checkout-dark.png">
+  <img src="docs/images/checkout.png" alt="In a checkout flowchart, “Paid?” branches to “Send receipt” for yes and “Try another card” for no. A handwritten note asks, “What if they close the page here?”">
+</picture>
 
 ## Follow a link
 

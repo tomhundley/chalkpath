@@ -82,9 +82,9 @@ const prefs=(()=>{
  ]
  // The page is fixed text. No user or drawing content enters this markup.
  function build(){
-  el('more').insertAdjacentHTML('afterend','<button id="profile" title="Profile and settings" aria-label="Profile and settings" aria-haspopup="menu" aria-controls="profileMenu" aria-expanded="false">'+
-   icon('M15.5 9a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M5.5 19.5a7 7 0 0 1 13 0')+'</button>')
-  el('strip').insertAdjacentHTML('afterend',`<div id="profileMenu" role="menu" aria-label="Profile and settings" hidden>
+  el('more').insertAdjacentHTML('afterend','<button id="profile" title="Appearance and settings" aria-label="Appearance and settings" aria-haspopup="menu" aria-controls="profileMenu" aria-expanded="false">'+
+   '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>')
+  el('strip').insertAdjacentHTML('afterend',`<div id="profileMenu" role="menu" aria-label="Appearance and settings" hidden>
 <div role="group" aria-labelledby="menuTheme"><div class="menuLabel" id="menuTheme" aria-hidden="true">Appearance</div>
 ${choices.map(([k,name,d])=>'<button role="menuitemradio" tabindex="-1" aria-checked="false" data-theme-choice="'+k+'">'+icon(d)+'<span>'+name+'</span>'+icon('M5 12.5l4.5 4.5L19 7.5','tick')+'</button>').join('')}</div>
 <hr>

@@ -32,7 +32,10 @@ Press **G** for a worked example of each kind of diagram. The marker draws it wh
 slider, or click a shape to place one on your board. **Example in new tab** gives you a copy to edit.
 Freehand has no page there. Try [the written example](#freehand-example-a-fork-by-a-stream) below.
 
-![The shape guide, showing a flowchart being drawn above a key to its shapes](images/guide.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/guide-dark.png">
+  <img src="images/guide.png" alt="The shape guide, showing a flowchart being drawn above a key to its shapes">
+</picture>
 
 Press **Y** to watch your own drawing being drawn again. It changes nothing. Press Y or Escape to stop.
 
@@ -58,7 +61,10 @@ The finished sketch has four strokes. Let go at the end of each one, because ⌘
 
 Press **R** to open the document beside the board. The app comes with a made-up example. [Load your own](DOCUMENTS.md) with a small script.
 
-![The document reader open beside a drawing, with a mark linked to section 3.2](images/reader.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/reader-dark.png">
+  <img src="images/reader.png" alt="The document reader open beside a drawing, with a mark linked to section 3.2">
+</picture>
 
 - Use ↑ and ↓ to go passage by passage, or pick a section from the list. **Read along** moves a highlight at reading pace. It makes no sound and does not listen.
 - **Link a mark.** Select it, go to the passage it comes from and click **Link selection**. **Find on board** steps through the marks linked to a passage.
@@ -96,11 +102,11 @@ A code reference is what the chat told you. Chalkpath checks that it looks like 
 - **Engineering handoff,** in the document reader. One HTML file with the numbered drawing, the state of each mark, its passages, your verdicts, and the text of every passage that is still unlinked. That is nearly the whole document.
 - **Export with notes,** in Follow. One HTML file with every diagram of the walkthrough, the decision log, your notes and the cited passages.
 
-The HTML files work offline and need nothing else. Read them before you send them, because they include your notes and parts of the document.
+The HTML files work offline and need nothing else. They open in light or dark, whichever the reader's computer uses, and print in light. Read them before you send them, because they include your notes and parts of the document.
 
 ## Settings
 
-Press **⌘,** or use the round button at the right end of the top bar.
+Press **⌘,** or use the half-filled circle at the right end of the top bar. The View menu has the same choices.
 
 - **Appearance:** System, Light or Dark.
 - **Keep the board white in Dark.** The dark board shows dark ink lighter so that you can read it. This changes the screen only. Saved colours and exports stay the same.

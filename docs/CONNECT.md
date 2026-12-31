@@ -28,7 +28,10 @@ Clients change their commands from time to time. If one fails, check that client
 { "mcpServers": { "chalkpath": { "command": "/Users/you/Applications/Chalkpath.app/Contents/MacOS/chalkpath-mcp", "args": [] } } }
 ```
 
-![The Connect window, with the setup command and the sharing choices](images/connect.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/connect-dark.png">
+  <img src="images/connect.png" alt="The Connect window, with the setup command and the sharing choices">
+</picture>
 
 ## Share a tab
 
