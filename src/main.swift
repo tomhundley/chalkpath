@@ -58,7 +58,7 @@ final class CanvasWeb: WKWebView {
         evaluateJavaScript("surface.zoom(\(exp(event.magnification)),\(p.x),\(isFlipped ? p.y : bounds.height-p.y))")
     }
 }
-final class Studio: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler, WKNavigationDelegate {
+final class Studio:NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler, WKNavigationDelegate,NSMenuItemValidation {
     var window:NSWindow!
     var view:CanvasWeb!
     var timer:Timer?
