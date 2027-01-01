@@ -18,7 +18,11 @@ def plain(text):
  return re.sub(r'(\*\*|__|`)','',text).strip()
 
 def cells(line):
- return [plain(c) for c in line.strip().strip('|').split('|')]
+ # One fence pipe on each edge. Further pipes are empty cells, not decoration.
+ s=line.strip()
+ if s.startswith('|'):s=s[1:]
+ if s.endswith('|'):s=s[:-1]
+ return [plain(c) for c in s.split('|')]
 
 def parse(text):
  out=[];lines=text.splitlines();table=False
