@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Share-passage menu labels stop on a grapheme boundary, so an emoji or a combined character is not cut in half. A single character longer than that width is shown whole.
 - Choose System, Light or Dark from the View menu, or from the half-filled circle in the top bar.
 - Exported HTML pages follow the reader's own light or dark setting. Diagrams keep their white paper, and printing stays light.
 - Follow a drawing link in Select and keep Select active on arrival. Linked boxes show arrows and linked labels are underlined.

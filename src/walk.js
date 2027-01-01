@@ -395,13 +395,25 @@ const walk=(()=>{
   document.addEventListener('visibilitychange',()=>{if(run&&document.hidden)pause(true)})
   $('timeline').addEventListener('wheel',()=>{if(run&&!run.paused)pause(true)},{passive:true})
  }
+ // Menu labels keep whole graphemes, at most 72 UTF-16 units. A longer first grapheme is shown whole.
+ const graphemes=new Intl.Segmenter(undefined,{granularity:'grapheme'})
+ function shorten(text){
+  const n=72
+  if(text.length<=n)return text
+  let end=0
+  for(const {segment} of graphemes.segment(text)){
+   if(end+segment.length>n)return end?text.slice(0,end):segment
+   end+=segment.length
+  }
+  return text.slice(0,end)
+ }
  function sharePassage(){
   const d=$('sharePassage'),sel=$('passageChoice')
   sel.replaceChildren()
   node('option',sel,'Do not share a passage').value=''
   for(let i=0;i<passages.length;i++){
    const p=reader.source(i+1)
-   node('option',sel,p.number+' · '+p.text.slice(0,72)).value=i+1
+   node('option',sel,p.number+' · '+shorten(p.text)).value=i+1
    if(connection.excerpt()?.key===p.key)sel.value=i+1
   }
   sel.onchange=()=>{$('passagePreview').textContent=sel.value?reader.source(+sel.value).text:'No passage selected'}
