@@ -103,6 +103,26 @@ with sync_playwright() as pw:
  assert p.locator('.lip').count()==8
  assert p.is_visible('#create') and p.locator('#tabs .active').bounding_box()['x']>0
  snap('small-tabs')
+ # Restart with a legacy drawing whose first label crosses the name limit.
+ label='a'*95+'🦊'
+ p.evaluate('''text=>shelf.setItem('test',JSON.stringify({version:1,items:[{
+  type:'box',id:'label',text,x:10,y:20,w:300,h:80,size:20,color:'#244eca',width:2
+ }],undo:[],redo:[],view:{x:0,y:0,z:1}}))''',label)
+ reload()
+ assert req()['drawing']['name']=='a'*95 and req()['items'][0]['text']==label
+ p.dblclick('#tabs [aria-selected=true]');name('b'*90+'e\u0301')
+ p.keyboard.press('Meta+Shift+s')
+ assert p.input_value('#fileName')=='b'*90+' copy'
+ long='c'*93+'🦊x'
+ name(long)
+ original=req()['drawing']['id']
+ act('delete');p.click('#confirmDelete')
+ assert req('new',name=long)['active']!=original
+ p.click('#browse');p.click('#bin');p.click('.restore')
+ restored=req()['drawing']
+ assert restored['id']==original and restored['name']=='c'*93+' 2'
+ reload()
+ assert req()['drawing']==restored and req()['items'][0]['text']==label
  assert not errors,errors
  print('PASS legacy migration, tabs, links, document verdict isolation, close last, copy, rename, delete, restore, search, export, save failures, keyboard commands, restart and narrow view')
  b.close()
