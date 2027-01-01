@@ -55,7 +55,7 @@ This one opens a window in the background for a few seconds. Leave the keyboard 
 | `library`, `sidebar` | Tabs, trash, names, saving and failed saves |
 | `interactions`, `stress`, `check` | Drawing, undo, the shape guide and replay |
 | `restore` | Drawing by hand while a chat draws, and restarting |
-| `follow`, `play` | Walkthroughs, sharing rules, exports |
+| `follow`, `passage-label`, `play` | Walkthroughs, sharing rules, passage menu labels, exports |
 
 ## Send a change
 
