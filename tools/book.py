@@ -25,7 +25,7 @@ def cells(line):
  return [plain(c) for c in s.split('|')]
 
 def parse(text):
- out=[];lines=text.splitlines();table=False
+ out=[];lines=text.splitlines();table=False;rule_next=False
  def add(kind,*parts):
   # The key changes when the words change, so a link to an edited passage is reported as out of date.
   key=hashlib.sha256('\x1f'.join(parts).encode()).hexdigest()[:20]
@@ -33,10 +33,14 @@ def parse(text):
  for line in lines:
   s=line.strip()
   if s.startswith('|'):
-   if re.fullmatch(r'\|?[\s:|-]+\|?',s):continue
-   add('TableRow' if table else 'TableHead',*cells(s));table=True
+   # The delimiter is only the line after the heading. A later line of marks is a data row.
+   rule=re.fullmatch(r'\|?[\s:|-]+\|?',s)
+   if rule and rule_next:
+    rule_next=False;continue
+   if rule and not table:continue
+   add('TableRow' if table else 'TableHead',*cells(s));rule_next=not table;table=True
    continue
-  table=False
+  table=False;rule_next=False
   if not s:continue
   heading=re.match(r'(#{1,4})\s+(.*)',s)
   item=re.match(r'(?:[-*+]|\d+[.)])\s+(.*)',s)
